@@ -1,5 +1,5 @@
 import React from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import SkipToContent from './components/SkipToContent';
@@ -8,10 +8,14 @@ import { langOfPath } from './lib/i18n';
 // Scrolls to the top on client-side navigation. During prerendering there is no
 // window, so the effect simply never runs.
 const ScrollToTop: React.FC = () => {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+  const navigation = useNavigationType();
   React.useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    // Changing the plan in place replaces the hash. A direct link still scrolls to the switch.
+    if (navigation === 'REPLACE' && (hash === '#diy' || hash === '#dfy')) return;
+    if (['#services', '#tools', '#dfy', '#diy'].includes(hash)) document.getElementById(hash.slice(1))?.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [pathname, hash, navigation]);
   return null;
 };
 
@@ -35,10 +39,10 @@ const Layout: React.FC = () => {
     <>
       <ScrollToTop />
       <HtmlLang />
-      <div className="site-shell flex min-h-screen flex-col">
+      <div className="site-shell">
         <SkipToContent />
         <Header />
-        <main id="main-content" className="flex-grow">
+        <main id="main-content">
           <Outlet />
         </main>
         <Footer />

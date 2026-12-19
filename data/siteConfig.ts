@@ -16,13 +16,8 @@ export const SITE = {
   // the homepage, Person.description, WebSite.description. 120-158 characters.
   // Pre-launch products are never named here.
   description:
-    "Daniel Forero, co-founder of Unbound, helps traditional and tech companies grow with AI, marketing and comms, BD and connections, advisory and capital.",
-  defaultOgImage: "https://danielforeroj.com/og.jpg",
-  // Must be a URL that actually resolves. This pointed at /favicon.ico, which
-  // 404s, public/ holds only og.jpg and robots.txt, and a 404 logo is worse
-  // than no logo, because logo is what gates knowledge-panel eligibility.
-  // public/og.jpg is the only real image the site ships (1200x630, 200 OK).
-  logo: "https://danielforeroj.com/og.jpg",
+    "Daniel Forero, co-founder of Unbound, uses GEO data to build growth strategies across positioning, messaging, search, media and AI.",
+  logo: "https://danielforeroj.com/mark.svg",
   publisher: {
     name: "Daniel Forero",
     type: "Person" as const,
@@ -34,8 +29,11 @@ export type SiteConfig = typeof SITE;
 /** SITE.description per language. The Spanish is a translation of the English, same claims. */
 export const SITE_DESCRIPTION = {
   en: SITE.description,
-  es: "Daniel Forero, cofundador de Unbound, ayuda a empresas tradicionales y tech a crecer con IA, marketing y comunicaciones, BD y conexiones, asesoría y capital.",
+  es: "Daniel Forero, cofundador de Unbound, usa datos de GEO para definir tu estrategia de growth, desde el posicionamiento y el mensaje hasta los canales y la IA.",
 } as const;
+
+export const shareImage = (lang: 'en' | 'es', geo = false) =>
+  `${SITE.url}/${geo ? 'geo' : 'profile'}-${lang}.jpg`;
 
 /**
  * Sections that exist in code but are not published yet.

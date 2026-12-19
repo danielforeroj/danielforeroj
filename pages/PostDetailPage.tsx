@@ -191,7 +191,6 @@ const PostDetailPage: React.FC = () => {
     return (
       <NotFoundPage
         title={`${t.post.notFoundTitle} | ${SITE.name}`}
-        kicker={t.post.notFoundKicker}
         heading={t.post.notFoundTitle}
         body={t.post.notFoundBody}
         path={localePath('/post', lang)}

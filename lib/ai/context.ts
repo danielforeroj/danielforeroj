@@ -6,6 +6,7 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { basePath, langOfPath, localePath } from '../i18n';
+import { readUtm } from '../social';
 import type { Lang, Utm } from './types';
 
 const isBrowser = typeof window !== 'undefined';
@@ -82,31 +83,27 @@ const ATTR_KEY = 'dfj_ai_attr';
 export type Attribution = { src: string; utm: Utm; referrer: string };
 
 /**
- * Captured once, on the first page of the visit, so moving from /ai to
- * /ai/recursos does not overwrite where the visitor actually came from.
+ * Keep the first touch across pages within a visit. A new explicit bio entry
+ * in the same tab can start a visit with a different source or campaign.
  */
 export function attribution(): Attribution {
+  if (!isBrowser) return { src: '', utm: {}, referrer: '' };
+  const params = new URLSearchParams(window.location.search);
+  const utm = readUtm(params);
+  const explicitSource = (params.get('r') || params.get('src') || '').slice(0, 60);
+  const isBio = explicitSource.endsWith('-bio') || params.get('r') === 'links';
   const saved = readStore(ATTR_KEY);
   if (saved) {
     try {
-      return JSON.parse(saved) as Attribution;
+      const previous = JSON.parse(saved) as Attribution;
+      const newCampaign = utm.campaign && previous.utm?.campaign !== utm.campaign;
+      if (!isBio || (previous.src === explicitSource && !newCampaign)) return previous;
     } catch {
       /* re-derive */
     }
   }
-  if (!isBrowser) return { src: '', utm: {}, referrer: '' };
-  const p = new URLSearchParams(window.location.search);
-  const utm: Utm = {};
-  (['source', 'medium', 'campaign', 'content', 'term'] as const).forEach((k) => {
-    const v = p.get(`utm_${k}`);
-    if (v) utm[k] = v.slice(0, 200);
-  });
   const attr: Attribution = {
-    // `r` first, because that is what the links hand out now: the visitor sees this in
-    // their address bar, and `r=df` reads like any other parameter while `src=manual-daniel`
-    // announces that they are being tracked by name. `src` still works, so every link
-    // already posted keeps counting.
-    src: (p.get('r') || p.get('src') || utm.source || '').slice(0, 60),
+    src: explicitSource || (utm.source || '').slice(0, 60),
     utm,
     referrer: (document.referrer || '').slice(0, 500),
   };
@@ -119,7 +116,10 @@ type DataLayerEvent =
   | { event: 'ai_funnel_identify'; lang: Lang }
   | { event: 'ai_funnel_verified'; lang: Lang }
   | { event: 'ai_resource_open'; resource_key: string; lang: Lang }
-  | { event: 'lead_submit'; page: 'crecer' | 'geo' | 'work' | 'report' | 'kit'; lang: Lang }
+  | { event: 'lead_submit'; page: 'crecer' | 'work' | 'report' | 'kit'; lang: Lang; r: string }
+  | { event: 'links_view' | 'diagnostic_book'; lang: Lang; r: string }
+  | { event: 'diagnostic_step'; step: string; step_index: number; lang: Lang; r: string }
+  | { event: 'diagnostic_start'; origin: 'grow'; placement: string; lang: Lang; r: string }
   // The kits of the faceless videos (pages/KitPage.tsx): opened, unlocked, a template or sheet used.
   | { event: 'kit_view' | 'kit_unlock'; kit: string; lang: Lang; r: string }
   | { event: 'kit_copy' | 'kit_download'; kit: string; lang: Lang; block: string }
@@ -129,6 +129,17 @@ export function pushEvent(e: DataLayerEvent) {
   if (!isBrowser) return;
   const w = window as unknown as { dataLayer?: unknown[] };
   w.dataLayer = w.dataLayer || [];
+  if (e.event === 'links_view' || e.event === 'links_click') {
+    const utm = readUtm(new URLSearchParams(window.location.search));
+    w.dataLayer.push({
+      ...e,
+      utm_source: utm.source ?? null,
+      utm_medium: utm.medium ?? null,
+      utm_campaign: utm.campaign ?? null,
+      utm_content: utm.content ?? null,
+    });
+    return;
+  }
   w.dataLayer.push(e);
 }
 

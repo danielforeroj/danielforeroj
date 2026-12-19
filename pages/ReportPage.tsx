@@ -262,7 +262,6 @@ const ReportPage: React.FC = () => {
             ← {t.back}
           </Link>
         ) : null}
-        <p className="aif-kicker">{t.kicker}</p>
         <h1 className="aif-title">{item ? item.title[lang] : title}</h1>
         <p className="aif-meta">
           {item ? title : t.byline}
@@ -319,8 +318,7 @@ const ReportPage: React.FC = () => {
             <div className="aif-offers">
               {roomItems(report).map((it, i) => (
                 <div key={it.key} className={i === 0 ? 'aif-offer' : 'aif-offer aif-offer--secondary'} data-piece={it.key}>
-                  <p className="aif-kicker">{String(i + 1).padStart(2, '0')}</p>
-                  <p className="aif-offer__title">{it.title[lang]}</p>
+                  <h2 className="aif-offer__title">{it.title[lang]}</h2>
                   <p className="aif-offer__body">{it.body[lang]}</p>
                   <Link className={i === 0 ? 'aif-btn' : 'aif-btn aif-btn--o'} to={localePath(`/d/${report.slug}/${it.key}`, lang)}>
                     {it.cta[lang]}

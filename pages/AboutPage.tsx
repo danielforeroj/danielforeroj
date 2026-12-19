@@ -1,7 +1,8 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { ABOUT } from '../data/about';
-import { COMPANY, ENTITY_PROFILES } from '../data/entity';
+import { ENTITY_PROFILES } from '../data/entity';
+import { VERTICALS } from '../data/unbound';
 import { PROFILE } from '../data/profile';
 import { SITE } from '../data/siteConfig';
 import Seo from '../lib/SeoHead';
@@ -25,8 +26,8 @@ const AboutPage: React.FC = () => {
   const url = `${SITE.url}${path}`;
 
   const divisions = [
-    { name: COMPANY.name, url: COMPANY.url },
-    ...COMPANY.department.map((d) => ({ name: d.name, url: d.url })),
+    { name: 'Unbound HQ', url: lang === 'es' ? 'https://unboundhq.io/es' : 'https://unboundhq.io/' },
+    ...VERTICALS.map(v => ({ name: v.brand, url: v.href[lang] })),
   ];
 
   return (
@@ -47,7 +48,6 @@ const AboutPage: React.FC = () => {
       />
       <article className="aif-panel about">
         <div className="aif-step">
-          <p className="aif-kicker">{t.kicker}</p>
           {portrait ? (
             <div className="c-portrait about__portrait">
               <img src={portrait} alt={t.portraitAlt} width={900} height={900} />
@@ -75,14 +75,13 @@ const AboutPage: React.FC = () => {
             <ul className="aif-points">
               {ENTITY_PROFILES.map((p) => (
                 <li key={p.url}>
-                  {p.name}:{' '}
                   <a className="about__a" href={p.url} rel="me noopener" target="_blank">
-                    {p.url.replace(/^https:\/\/(www\.)?/, '')}
+                    {p.name}
                   </a>
                 </li>
               ))}
               <li>
-                {t.emailLabel}:{' '}
+                {t.emailLabel}{' · '}
                 <a className="about__a" href={`mailto:${PROFILE.email}`}>
                   {PROFILE.email}
                 </a>
@@ -97,9 +96,8 @@ const AboutPage: React.FC = () => {
             <ul className="aif-points">
               {divisions.map((d) => (
                 <li key={d.url}>
-                  {d.name}:{' '}
                   <a className="about__a" href={d.url} rel="noopener" target="_blank">
-                    {d.url.replace(/^https:\/\//, '').replace(/\/$/, '')}
+                    {d.name}
                   </a>
                 </li>
               ))}

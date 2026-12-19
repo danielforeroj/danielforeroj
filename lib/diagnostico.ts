@@ -18,19 +18,42 @@ export type DxAnswers = Partial<Record<DxKey, string | string[]>>;
 
 export const QUESTIONS: DxQuestion[] = [
   {
-    key: 'revenue',
-    title: { es: '¿Cuánto factura tu empresa al año?', en: 'What is your annual revenue?' },
+    key: 'bottleneck',
+    title: { es: '¿Qué te cuesta más hoy?', en: 'What’s your biggest challenge right now?' },
     options: [
-      { value: 'lt250k', label: { es: 'Menos de US$250 mil', en: 'Under US$250K' } },
-      { value: '250k-1m', label: { es: 'De US$250 mil a US$1 millón', en: 'US$250K to US$1M' } },
-      { value: '1m-5m', label: { es: 'De US$1 a 5 millones', en: 'US$1M to US$5M' } },
-      { value: '5m-20m', label: { es: 'De US$5 a 20 millones', en: 'US$5M to US$20M' } },
-      { value: 'gt20m', label: { es: 'Más de US$20 millones', en: 'Over US$20M' } },
+      { value: 'demand', label: { es: 'Conseguir más clientes potenciales', en: 'Finding more potential customers' } },
+      { value: 'conversion', label: { es: 'Convertir las consultas en ventas', en: 'Turning inquiries into sales' } },
+      { value: 'operations', label: { es: 'Entregar a tiempo todo lo que vendemos', en: 'Delivering what we sell on time' } },
+      { value: 'expansion', label: { es: 'Entrar a otro mercado o lanzar una nueva línea', en: 'Entering a new market or launching a product line' } },
+      { value: 'partnerships', label: { es: 'Encontrar aliados que nos ayuden a vender', en: 'Finding partners who can help us sell' } },
+    ],
+  },
+  {
+    key: 'tried',
+    multi: true,
+    title: { es: '¿Qué has probado para resolverlo?', en: 'What have you tried so far?' },
+    options: [
+      { value: 'agency', label: { es: 'Trabajar con una agencia de marketing', en: 'Working with a marketing agency' } },
+      { value: 'ads', label: { es: 'Hacer mis propias campañas de anuncios', en: 'Running ads in-house' } },
+      { value: 'sales', label: { es: 'Contratar vendedores', en: 'Hiring salespeople' } },
+      { value: 'ai', label: { es: 'Usar IA o automatizar tareas', en: 'Using AI or automating tasks' } },
+      { value: 'consulting', label: { es: 'Contratar una consultoría', en: 'Hiring a consultant' } },
+      { value: 'nothing', label: { es: 'Nada todavía', en: 'Nothing yet' } },
+    ],
+  },
+  {
+    key: 'role',
+    title: { es: '¿Qué haces en la empresa?', en: 'What’s your role at the company?' },
+    options: [
+      { value: 'owner', label: { es: 'Soy dueño, fundador o gerente general', en: 'I’m the owner, founder or CEO' } },
+      { value: 'growth', label: { es: 'Dirijo ventas, marketing o crecimiento', en: 'I lead sales, marketing or growth' } },
+      { value: 'ops', label: { es: 'Dirijo operaciones o tecnología', en: 'I lead operations or technology' } },
+      { value: 'other', label: { es: 'Tengo otro rol', en: 'I have another role' } },
     ],
   },
   {
     key: 'team',
-    title: { es: '¿Cuántas personas trabajan en la empresa?', en: 'How many people work at the company?' },
+    title: { es: '¿Cuántas personas trabajan en tu empresa?', en: 'How many people work at your company?' },
     options: [
       { value: '1-10', label: { es: '1 a 10', en: '1 to 10' } },
       { value: '11-50', label: { es: '11 a 50', en: '11 to 50' } },
@@ -40,47 +63,24 @@ export const QUESTIONS: DxQuestion[] = [
     ],
   },
   {
-    key: 'role',
-    title: { es: '¿Cuál es tu rol?', en: 'What is your role?' },
+    key: 'revenue',
+    title: { es: '¿Cuánto factura tu empresa al año, aproximadamente?', en: 'About how much revenue does your company earn each year?' },
     options: [
-      { value: 'owner', label: { es: 'Dueño, fundador o gerente general', en: 'Owner, founder or CEO' } },
-      { value: 'growth', label: { es: 'Líder comercial, de marketing o de crecimiento', en: 'Sales, marketing or growth lead' } },
-      { value: 'ops', label: { es: 'Líder de operaciones o de tecnología', en: 'Operations or technology lead' } },
-      { value: 'other', label: { es: 'Otro', en: 'Other' } },
-    ],
-  },
-  {
-    key: 'bottleneck',
-    title: { es: '¿Qué frena más el crecimiento hoy?', en: 'What is holding growth back the most right now?' },
-    options: [
-      { value: 'demand', label: { es: 'Demanda: no llegan suficientes clientes', en: 'Demand: not enough customers coming in' } },
-      { value: 'conversion', label: { es: 'Conversión: llegan, pero no compran', en: 'Conversion: they come in, but they do not buy' } },
-      { value: 'operations', label: { es: 'Operación: vendemos, pero no damos abasto', en: 'Operations: we sell, but we cannot keep up' } },
-      { value: 'expansion', label: { es: 'Expansión: queremos otro país o una línea nueva', en: 'Expansion: a new country or a new line' } },
-      { value: 'partnerships', label: { es: 'Alianzas: no tenemos socios ni canales que nos distribuyan', en: 'Partnerships: no partners or channels distributing us' } },
-    ],
-  },
-  {
-    key: 'tried',
-    multi: true,
-    title: { es: '¿Qué has probado ya?', en: 'What have you already tried?' },
-    options: [
-      { value: 'agency', label: { es: 'Una agencia de marketing', en: 'A marketing agency' } },
-      { value: 'ads', label: { es: 'Pauta digital por nuestra cuenta', en: 'Paid ads on our own' } },
-      { value: 'sales', label: { es: 'Contratar vendedores', en: 'Hiring salespeople' } },
-      { value: 'ai', label: { es: 'Herramientas de IA o automatización', en: 'AI or automation tools' } },
-      { value: 'consulting', label: { es: 'Consultoría', en: 'Consultants' } },
-      { value: 'nothing', label: { es: 'Nada todavía', en: 'Nothing yet' } },
+      { value: 'lt250k', label: { es: 'Menos de US$250 mil', en: 'Under US$250K' } },
+      { value: '250k-1m', label: { es: 'De US$250 mil a US$1 millón', en: 'US$250K to US$1M' } },
+      { value: '1m-5m', label: { es: 'De US$1 a 5 millones', en: 'US$1M to US$5M' } },
+      { value: '5m-20m', label: { es: 'De US$5 a 20 millones', en: 'US$5M to US$20M' } },
+      { value: 'gt20m', label: { es: 'Más de US$20 millones', en: 'Over US$20M' } },
     ],
   },
   {
     key: 'urgency',
-    title: { es: '¿Para cuándo lo necesitas resuelto?', en: 'When do you need this solved?' },
+    title: { es: '¿Cuándo quieres ver los primeros resultados?', en: 'When do you want to see the first results?' },
     options: [
       { value: 'month', label: { es: 'Este mes', en: 'This month' } },
       { value: 'quarter', label: { es: 'Este trimestre', en: 'This quarter' } },
       { value: 'year', label: { es: 'Este año', en: 'This year' } },
-      { value: 'exploring', label: { es: 'Solo estoy explorando', en: 'Just exploring' } },
+      { value: 'exploring', label: { es: 'Solo estoy explorando opciones', en: 'I’m just exploring my options' } },
     ],
   },
 ];
@@ -92,99 +92,212 @@ export function isComplete(a: DxAnswers): boolean {
   return QUESTIONS.every((q) => (q.multi ? many(a, q.key).length > 0 : one(a, q.key) !== ''));
 }
 
-const BOTTLENECK: Record<string, L> = {
+// For multiple prior attempts, pick one experiment in order of relevance to
+// this particular problem. Tapping the same options in a different order
+// should never change the advice.
+type Attempt = 'agency' | 'ads' | 'sales' | 'ai' | 'consulting' | 'nothing';
+type Guide = { measure: L; tests: Record<Attempt, L> };
+
+const GUIDES: Record<string, Guide> = {
   demand: {
-    es: 'Tu cuello de botella es la demanda: no es que no cierres, es que no llegan suficientes conversaciones buenas. Antes de subir el presupuesto, define un solo cliente ideal y un solo canal que puedas medir de punta a punta.',
-    en: 'Your bottleneck is demand: you can close, but not enough good conversations start. Before raising the budget, pick one ideal customer and one channel you can measure end to end.',
+    measure: {
+      es: 'Revisa de dónde llegaron tus últimas consultas. Por cada canal, cuenta cuántas personas pidieron precio o una cita.',
+      en: 'Check where your latest inquiries came from. For each channel, count how many people asked for a price or a meeting.',
+    },
+    tests: {
+      ads: {
+        es: 'Prueba una versión de tu anuncio que diga en la primera línea para quién es la oferta.',
+        en: 'Test a version of your ad that names the intended buyer in the first line.',
+      },
+      agency: {
+        es: 'Toma una campaña de la agencia y cambia el botón de contacto por una invitación a pedir precio.',
+        en: 'Take one agency campaign and change the contact button to invite people to request a quote.',
+      },
+      sales: {
+        es: 'Pide a un vendedor que abra su próximo mensaje con el problema que le resolviste a un cliente parecido.',
+        en: 'Have one salesperson open their next message with a problem you solved for a similar customer.',
+      },
+      consulting: {
+        es: 'Elige un perfil de cliente de la consultoría. Escríbele a alguien con ese perfil y ofrécele una cita breve.',
+        en: 'Pick one customer profile from the consulting work. Reach out to someone who fits and offer a short meeting.',
+      },
+      ai: {
+        es: 'Prueba un mensaje automático que invite a pedir una cotización en la primera respuesta.',
+        en: 'Try an automated first reply that invites the buyer to request a quote.',
+      },
+      nothing: {
+        es: 'Pregunta a un cliente satisfecho a quién conoce con el mismo problema y pídele que te lo presente.',
+        en: 'Ask a happy customer who else faces the same problem and request an introduction.',
+      },
+    },
   },
   conversion: {
-    es: 'Tu cuello de botella es la conversión: la gente llega y se pierde entre el primer contacto y la compra. Mide cuánto tardas en responder un lead y cuántos reciben seguimiento; casi siempre la plata está ahí.',
-    en: 'Your bottleneck is conversion: people arrive and get lost between first contact and purchase. Measure how long you take to answer a lead and how many get a follow-up; that is usually where the money is.',
+    measure: {
+      es: 'De tus últimas diez consultas, ¿cuántas terminaron en compra? En las demás, marca en qué paso se cortó la conversación.',
+      en: 'How many of your last ten inquiries turned into sales? For the rest, mark where the conversation stopped.',
+    },
+    tests: {
+      sales: {
+        es: 'Pide a un vendedor que escriba a quien recibió una cotización y le pregunte «¿Qué te falta para decidir?».',
+        en: 'Ask a salesperson to follow up on an open quote by asking “What do you still need to make a decision?”',
+      },
+      ads: {
+        es: 'Abre tu anuncio y la página a la que lleva. Prueba repetir la oferta del anuncio junto al botón de compra.',
+        en: 'Open your ad and its landing page. Try repeating the offer from the ad next to the purchase button.',
+      },
+      agency: {
+        es: 'Toma una consulta de la campaña de la agencia. Responde con el precio y un único paso para comprar.',
+        en: 'Pick an inquiry from the agency campaign. Reply with the price and one clear step to buy.',
+      },
+      ai: {
+        es: 'Revisa una respuesta automática. Prueba cerrar con una pregunta concreta, como «¿Para cuándo lo necesitas?».',
+        en: 'Review an automated reply. Try ending with a specific question like “When do you need it?”',
+      },
+      consulting: {
+        es: 'Elige una recomendación de la consultoría para el paso donde pierdes más ventas. Pruébala en la próxima consulta.',
+        en: 'Pick one consultant recommendation for the step where you lose the most sales. Try it on the next inquiry.',
+      },
+      nothing: {
+        es: 'Retoma una cotización pendiente con un mensaje breve como «¿Qué duda te quedó sobre la propuesta?».',
+        en: 'Follow up on an open quote with a short message like “What questions do you still have about the offer?”',
+      },
+    },
   },
   operations: {
-    es: 'Tu cuello de botella es la operación: vender más hoy rompería la entrega. Primero saca del equipo el trabajo que se repite (cotizaciones, reportes, respuestas) y después empuja más demanda.',
-    en: 'Your bottleneck is operations: selling more today would break delivery. First take the repeated work off the team (quotes, reports, replies), then push for more demand.',
+    measure: {
+      es: 'Sigue un pedido desde la venta hasta la entrega. Anota cuánto tiempo esperó en cada paso y ubica la espera más larga.',
+      en: 'Trace one order from sale to delivery. Record how long it waited at each step and find the longest delay.',
+    },
+    tests: {
+      ai: {
+        es: 'Prueba un aviso automático a quien recibe el pedido en el paso más lento. Revisa cuánto tarda en empezar.',
+        en: 'Try an automatic alert for the person handling the slowest step. Check how long it takes them to start.',
+      },
+      sales: {
+        es: 'Pide a ventas que confirme fecha, alcance y datos del cliente antes de pasar el próximo pedido a entrega.',
+        en: 'Ask sales to confirm the date, scope and customer details before handing off the next order.',
+      },
+      consulting: {
+        es: 'Revisa con quien hace la entrega qué paso de aprobación podría simplificarse con una recomendación de la consultoría.',
+        en: 'Ask the person handling delivery which approval they could simplify using a consultant’s recommendation.',
+      },
+      ads: {
+        es: 'Prueba pedir la fecha de entrega deseada en el formulario del anuncio para detectar pedidos urgentes desde el inicio.',
+        en: 'Try asking for the preferred delivery date on your ad form so you can spot urgent orders early.',
+      },
+      agency: {
+        es: 'Prueba incluir el plazo real de entrega en la oferta de la agencia. Confírmalo antes de aceptar el pedido.',
+        en: 'Try adding your actual delivery time to the agency offer. Confirm it before accepting the order.',
+      },
+      nothing: {
+        es: 'Pregunta a quien recibe el pedido qué dato suele faltar. Agrégalo a una lista de verificación para la próxima venta.',
+        en: 'Ask whoever receives the order what detail is often missing. Add it to a checklist for the next sale.',
+      },
+    },
   },
   expansion: {
-    es: 'Tu cuello de botella es la expansión, y la decisión que más pesa es dónde jugar. Elige un solo mercado o una sola línea, valida precio y canal ahí con poco dinero, y solo después abre el siguiente.',
-    en: 'Your bottleneck is expansion, and the decision that matters most is where to play. Pick one market or one line, validate price and channel there with little money, and only then open the next one.',
+    measure: {
+      es: 'Elige un mercado o una línea nueva. De quienes reciben una oferta con precio, cuenta cuántos piden una cotización formal.',
+      en: 'Pick one market or product line. Of the people who see an offer with a price, count how many request a formal quote.',
+    },
+    tests: {
+      consulting: {
+        es: 'Elige un segmento de la consultoría y muestra una oferta con precio y fecha de entrega a un posible comprador.',
+        en: 'Pick one group from the consultant’s research and show a potential buyer an offer with a price and delivery date.',
+      },
+      sales: {
+        es: 'Pide a un vendedor que presente la nueva oferta a un comprador y pregunte qué necesita para cotizar.',
+        en: 'Ask a salesperson to show a buyer the new offer and ask what they need to request a quote.',
+      },
+      ads: {
+        es: 'Prueba mostrar el precio en un anuncio dirigido al nuevo mercado. Ofrece enviar una cotización.',
+        en: 'Test showing the price in one ad for the new market. Offer to send a quote.',
+      },
+      agency: {
+        es: 'Adapta una pieza de la agencia al nuevo mercado y muéstrala con precio a un posible comprador.',
+        en: 'Adapt one agency ad for the new market and show it to a potential buyer with the price included.',
+      },
+      ai: {
+        es: 'Usa IA para adaptar la oferta al vocabulario del comprador. Verifica el precio y compártela con un posible cliente.',
+        en: 'Use AI to rewrite the offer in the buyer’s language. Check the price and share it with a potential customer.',
+      },
+      nothing: {
+        es: 'Escribe qué incluye la oferta, cuánto cuesta y cuándo entregas. Muéstrasela a un posible cliente y ofrece cotizar.',
+        en: 'Write down what’s included, the price and the delivery date. Show it to a potential customer and offer a quote.',
+      },
+    },
   },
   partnerships: {
-    es: 'Tu cuello de botella son los canales: dependes del boca a boca. Una alianza con alguien que ya le vende a tu cliente distribuye más rápido que otro mes de pauta.',
-    en: 'Your bottleneck is distribution: you depend on word of mouth. A partnership with someone who already sells to your customer distributes faster than another month of ads.',
+    measure: {
+      es: 'Busca aliados que ya le vendan a tu tipo de cliente. De los que contactes, cuenta cuántos te presentan a un comprador.',
+      en: 'Look for partners who already sell to your target customer. Of those you contact, count how many introduce you to a buyer.',
+    },
+    tests: {
+      sales: {
+        es: 'Pide a un vendedor que identifique a otro proveedor de un cliente y le proponga intercambiar presentaciones.',
+        en: 'Ask a salesperson to identify a customer’s other supplier and suggest exchanging introductions.',
+      },
+      agency: {
+        es: 'Pide a la agencia que te presente a una empresa con clientes similares y una oferta complementaria.',
+        en: 'Ask the agency to introduce you to a company that sells a complementary product to similar buyers.',
+      },
+      consulting: {
+        es: 'Pide a quien te asesoró que te presente a un proveedor que ya trabaje con el tipo de cliente que buscas.',
+        en: 'Ask your consultant to introduce you to a supplier who already works with the type of buyer you want to reach.',
+      },
+      ads: {
+        es: 'Convierte la oferta de tu anuncio en un mensaje breve que un posible aliado pueda reenviar a un cliente.',
+        en: 'Turn the offer in your ad into a short message a potential partner can forward to a customer.',
+      },
+      ai: {
+        es: 'Usa IA para redactar una presentación de dos frases. Revísala y pídele a un aliado potencial que la reenvíe.',
+        en: 'Use AI to draft a two-sentence introduction. Review it and ask a potential partner to forward it.',
+      },
+      nothing: {
+        es: 'Pregunta a un cliente qué otro proveedor le ayuda con el mismo problema. Pídele que te lo presente.',
+        en: 'Ask a customer which other supplier helps with the same problem. Ask for an introduction.',
+      },
+    },
   },
 };
 
-// The first match in this order wins: the most telling thing they tried.
-const TRIED: [string, L][] = [
-  [
-    'agency',
-    {
-      es: 'Ya probaste una agencia. Si no quedó claro qué vendió qué, el problema no era la agencia sino la medición: sin atribución, cualquier proveedor se ve igual.',
-      en: 'You already tried an agency. If it never became clear what sold what, the problem was measurement, not the agency: without attribution every vendor looks the same.',
-    },
-  ],
-  [
-    'ads',
-    {
-      es: 'Ya probaste pauta por tu cuenta. La pauta amplifica lo que ya funciona; si la oferta y el mensaje no convierten sin pauta, la pauta solo lo hace más caro.',
-      en: 'You already ran ads yourself. Ads amplify what already works; if the offer and the message do not convert without ads, ads only make it more expensive.',
-    },
-  ],
-  [
-    'sales',
-    {
-      es: 'Ya contrataste vendedores. Un vendedor sin proceso, sin guion y sin seguimiento medido depende solo de su talento; con proceso, el siguiente arranca más rápido.',
-      en: 'You already hired salespeople. A rep without a process, a script and measured follow-up depends on talent alone; with a process, the next hire ramps faster.',
-    },
-  ],
-  [
-    'ai',
-    {
-      es: 'Ya probaste herramientas de IA. La IA rinde cuando entra en un proceso que ya existe y se mide contra plata, no como herramienta suelta.',
-      en: 'You already tried AI tools. AI pays off when it goes into a process that already exists and is measured against money, not as a standalone tool.',
-    },
-  ],
-  [
-    'consulting',
-    {
-      es: 'Ya pasaste por consultoría. Lo que suele faltar no es el diagnóstico sino alguien que lo ejecute con tu equipo.',
-      en: 'You already worked with consultants. What is usually missing is not the diagnosis but someone who executes it with your team.',
-    },
-  ],
-  [
-    'nothing',
-    {
-      es: 'Todavía no has probado nada, y eso es una ventaja: puedes empezar midiendo, y así cada peso que pongas después te dice algo.',
-      en: 'You have not tried anything yet, and that is an advantage: you can start by measuring, so every dollar you spend afterwards tells you something.',
-    },
-  ],
-];
-
-const NEXT: Record<'urgent' | 'later' | 'small', L> = {
-  urgent: {
-    es: 'Siguiente paso: con la urgencia que marcas, vale la pena hablarlo esta semana. Agenda una llamada y llego con tus respuestas ya leídas.',
-    en: 'Next step: with the urgency you marked, it is worth talking this week. Book a call and I will come in with your answers already read.',
+const OWNER: Record<string, { small: L; larger: L }> = {
+  owner: {
+    small: { es: 'Lleva tú el registro en una hoja de cálculo.', en: 'Track the results yourself in a spreadsheet.' },
+    larger: { es: 'Elige un solo equipo y encarga la prueba a su líder.', en: 'Choose one team and ask its lead to run the test.' },
   },
-  later: {
-    es: 'Siguiente paso: no hay afán, así que empieza por medir lo del primer punto durante 30 días. Si quieres una segunda opinión antes de mover plata, agenda una llamada.',
-    en: 'Next step: there is no rush, so start by measuring the first point for 30 days. If you want a second opinion before moving money, book a call.',
+  growth: {
+    small: { es: 'Anota qué respuesta recibes en cada caso.', en: 'Note the response you get in each case.' },
+    larger: { es: 'Encarga la prueba a una persona de ventas.', en: 'Put one salesperson in charge of the test.' },
   },
-  small: {
-    es: 'Siguiente paso: con el tamaño de tu empresa, un trabajo de alcance fijo rinde más que un contrato mensual. En una llamada te digo cuál aplica a tu caso.',
-    en: 'Next step: at your size, a fixed-scope project pays off more than a monthly retainer. On a call I will tell you which one fits your case.',
+  ops: {
+    small: { es: 'Sigue un caso de principio a fin y anota el resultado.', en: 'Follow one case from start to finish and log the outcome.' },
+    larger: { es: 'Pide a quien coordina el proceso que lleve el registro.', en: 'Ask the person coordinating the work to track the results.' },
+  },
+  other: {
+    small: { es: 'Haz la prueba con quien atiende al cliente.', en: 'Run the test with whoever handles customer inquiries.' },
+    larger: { es: 'Acuerda con el líder del área quién hará la prueba.', en: 'Agree with the team lead on who will run the test.' },
   },
 };
 
-/** The three lines of the readout, in order: the bottleneck, what they tried, the next step. */
+const REVIEW: Record<string, L> = {
+  month: { es: 'En siete días, compara los resultados con los de la semana anterior.', en: 'In seven days, compare the results with the previous week.' },
+  quarter: { es: 'En dos semanas, revisa qué cambió y decide si repetir la prueba.', en: 'In two weeks, review what changed and decide whether to repeat the test.' },
+  year: { es: 'En un mes, compara los resultados y decide qué mantener.', en: 'In a month, compare results and decide what to keep.' },
+  exploring: { es: 'Reserva 15 minutos en una semana para revisar lo aprendido.', en: 'Set aside 15 minutes next week to review what you learned.' },
+};
+
+/** A measure, one change to test, and a person and time to review it. */
 export function readout(a: DxAnswers, lang: Lang): string[] {
-  const b = BOTTLENECK[one(a, 'bottleneck')] ?? BOTTLENECK.demand;
+  const guide = GUIDES[one(a, 'bottleneck')] ?? GUIDES.demand;
   const tried = many(a, 'tried');
-  const t = (TRIED.find(([k]) => tried.includes(k)) ?? TRIED[TRIED.length - 1])[1];
-  const small = one(a, 'revenue') === 'lt250k' || one(a, 'team') === '1-10';
-  const urgent = one(a, 'urgency') === 'month' || one(a, 'urgency') === 'quarter';
-  const n = small ? NEXT.small : urgent ? NEXT.urgent : NEXT.later;
-  return [b[lang], t[lang], n[lang]];
+  const matches = Object.entries(guide.tests).filter(([key]) => key !== 'nothing' && tried.includes(key));
+  const test = matches[0]?.[1] ?? guide.tests.nothing;
+  const isolate = lang === 'es' ? ' Mantén lo demás igual.' : ' Keep everything else the same.';
+  const owner = OWNER[one(a, 'role')] ?? OWNER.other;
+  const task = one(a, 'team') === '1-10' ? owner.small : owner.larger;
+  const review = REVIEW[one(a, 'urgency')] ?? REVIEW.exploring;
+  return [guide.measure[lang], test[lang] + (matches.length > 1 ? isolate : ''), `${task[lang]} ${review[lang]}`];
 }
 
 /** The answers as readable lines for the lead message, in Spanish, with the raw values. */

@@ -1,0 +1,44 @@
+.client-gallery {
+  padding-block: clamp(24px, 3vw, 42px) clamp(38px, 4vw, 58px);
+}
+.client-gallery h2 {
+  margin-bottom: clamp(24px, 2.5vw, 34px);
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 550;
+  letter-spacing: -.04em;
+  line-height: 1.2;
+}
+.client-gallery__window {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 4% 96%, transparent);
+}
+.client-gallery__track {
+  display: flex;
+  width: max-content;
+  font-size: clamp(14px, 1.5vw, 16px);
+  animation: client-gallery-scroll 68s linear infinite;
+}
+/* Two equal runs, each with half a gap at either end, meet at the loop point. */
+.client-gallery ul { display: flex; align-items: center; }
+.client-gallery li { padding-inline: clamp(20px, 3vw, 42px); }
+.client-gallery img {
+  width: 7.75em;
+  height: 2.25em;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: .82;
+}
+.client-gallery img[data-size="symbol"] { width: 3.25em; height: 3.25em; }
+.client-gallery img[data-size="wide"] { width: 9em; height: 3.5em; }
+.client-gallery img[data-size="compact"] { width: 4.5em; }
+@keyframes client-gallery-scroll { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .client-gallery ul[aria-hidden] { display: none; }
+  .client-gallery__window { mask-image: none; }
+  .client-gallery__track { width: 100%; animation: none; }
+  .client-gallery ul { width: 100%; flex-wrap: wrap; justify-content: center; gap: 28px 5%; }
+  .client-gallery li { padding: 0; width: min(45%, 144px); }
+  .client-gallery img { margin-inline: auto; }
+}

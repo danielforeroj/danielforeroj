@@ -95,6 +95,16 @@ export function useLang(): Lang {
   return langOfPath(useLocation().pathname);
 }
 
+// The static HTML never includes the visitor's query or fragment. React 18
+// leaves a mismatched href untouched during hydration, including on long press.
+// Render the static href first, then let the router supply the actual URL.
+const subscribe = () => () => {};
+export function useLinkLocation() {
+  const { pathname, search, hash } = useLocation();
+  const hydrated = React.useSyncExternalStore(subscribe, () => true, () => false);
+  return { pathname, search: hydrated ? search : '', hash: hydrated ? hash : '', hydrated };
+}
+
 /** A path builder bound to the current language: lp('/blog') is /blog or /es/blog. */
 export function useLocalePath(): (base: string) => string {
   const lang = useLang();
@@ -117,41 +127,25 @@ const UI = {
     openMenu: 'Open main menu',
     menu: 'Menu',
     close: 'Close',
-    nav: { index: 'Index', about: 'About', writing: 'Writing', research: 'Research', downloads: 'Downloads', work: 'Work with me' },
+    nav: { services: 'Services', geo: 'Unbound GEO', index: 'Home', about: 'About', writing: 'Writing', research: 'Research', downloads: 'Downloads', work: 'Work with me', resources: 'Free tools' },
     langSwitchLabel: 'Language',
     langSwitchTo: 'Leer en español',
-    footerLine: 'Operate · Build · Back',
-
     home: {
       introAria: 'Introduction',
-      statusAria: 'Status',
       portraitAlt: 'Daniel Forero, co-founder of Unbound Operators',
-      live: 'Operating',
-      tagsAria: 'Also',
-      serviceVertical: 'Service vertical',
-      launchingTitle: "What we're launching",
-      launchingKicker: 'Product verticals, partners, and media',
-      open: 'Open',
-      activeTitle: "Where I'm active",
-      activeKicker: 'Roles right now',
-      whoTitle: "Who's this guy",
-      whoKicker: 'Background',
-      writingTitle: 'Writing',
-      allWriting: 'All writing →',
-      read: 'Read ↗',
-      contactAria: 'Get in touch',
-      contactKicker: 'Get in touch',
-      // Status keys stay in English in data/profile.ts because console.css
-      // styles them by value ([data-s="Live"]); only the label is translated.
-      status: { Live: 'Live', Launching: 'Launching', Private: 'Private', Active: 'Active', NDA: 'NDA' } as Record<string, string>,
+      more: 'About me',
+      toolsTitle: 'Free tools',
+      writingTitle: 'Latest writing',
+      allWriting: 'All articles',
+      contact: 'Let’s work together.',
+      email: 'Email me',
     },
 
     list: {
-      kicker: 'Library',
       titles: { blog: 'Blog', research: 'Research', lead_magnet: 'Downloads' },
       // On-page standfirsts. Rendered under the h1; not used as meta.
       standfirst: {
-        blog: 'Narrative, operating notes, and field-tested GTM thinking for AI and Web3 teams.',
+        blog: 'Notes on positioning, building products and working with AI.',
         research: 'Frameworks, experiments, and market notes for teams building in emerging categories.',
         lead_magnet: 'Templates, checklists, and practical artifacts built to move work forward.',
       },
@@ -159,7 +153,7 @@ const UI = {
       // plus one clause naming the author and the sectors, both of which the
       // page and data/profile.ts already state.
       meta: {
-        blog: 'Narrative, operating notes, and field-tested GTM thinking for AI and Web3 teams. Every blog post by Daniel Forero, newest first.',
+        blog: 'Daniel Forero writes about positioning, launching products and using AI in day-to-day work, with examples from his experience building Unbound.',
         research:
           'Frameworks, experiments, and market notes for teams building in emerging categories. Daniel Forero on AI, Web3, quantum, and fintech.',
         lead_magnet:
@@ -176,7 +170,6 @@ const UI = {
       published: 'Published',
       download: 'Download',
       notFoundTitle: 'Post not found',
-      notFoundKicker: 'Missing',
       notFoundBody: 'The post you are looking for does not exist.',
     },
 
@@ -184,7 +177,6 @@ const UI = {
 
     notFound: {
       title: 'Page not found',
-      kicker: 'Error 404',
       heading: 'Page not found',
       body: 'That page does not exist. It may have moved, or the link that brought you here may be wrong.',
       home: 'Go back home',
@@ -194,7 +186,6 @@ const UI = {
       title: 'Virtual Coffee',
       description:
         'Book a virtual coffee with Daniel Forero: a focused conversation for ideas, intros, operator notes, or where AI and Web3 are headed next.',
-      kicker: 'Conversation',
       standfirst: 'A focused conversation for ideas, intros, operator notes, or where AI and Web3 are headed next.',
       open: 'Open',
       iframeTitle: 'Book a virtual coffee with Daniel Forero',
@@ -202,21 +193,18 @@ const UI = {
 
     work: {
       title: 'Work with me',
-      description:
-        'Founders between pre-seed and Series B with a real product and no traction: write to Daniel Forero. +US$600M raised for clients.',
-      kicker: 'Advisory and execution',
-      standfirst: 'Write to me. I read every email myself, and I answer the ones with enough in them to answer.',
-      helpsKicker: 'What helps',
+      description: 'Work with Daniel Forero on a growth strategy grounded in GEO data, brand positioning and the messages that help buyers choose you.',
+      standfirst: 'I read these myself. Give me enough detail to see where I can help.',
+      helpsKicker: 'What to include',
       helps: [
-        'What the company does, and where it operates.',
-        'What is actually stuck: growth, AI operations, positioning, partnerships, fundraising.',
-        'What you have already tried.',
-        'The timeline you are working against.',
+        'What you sell and who buys it.',
+        'What you wish people understood about your product.',
+        'What you’ve tried and what happened.',
       ],
       mailSubject: 'Work with me',
-      phrase: "If you're between pre-seed and Series B with a real product and no traction, write me.",
-      credential: '+US$600M raised for clients. Teams I have worked with include Mysten Labs (Sui), Synthetix, Cudis, Nansen and RappiPay.',
-      formTitle: 'Tell me about the company',
+      phrase: 'Where could you use a hand?',
+      credential: 'I use GEO data to find out how buyers discover your brand, then work with your team on positioning, messaging and growth.',
+      formTitle: 'Tell me about your business',
       stageLabel: 'Stage',
       stages: [
         ['pre-seed', 'Pre-seed'],
@@ -227,11 +215,11 @@ const UI = {
         ['established', 'Established business'],
         ['other', 'Other'],
       ] as [string, string][],
-      messageLabel: 'What is stuck, and what have you tried?',
-      messagePlaceholder: 'The product, the market, where traction stalls, the timeline.',
+      messageLabel: 'What would you like to change?',
+      messagePlaceholder: 'What do you offer? How do buyers or AI assistants describe it today?',
       submit: 'Send',
       sentTitle: 'Got it.',
-      sentBody: 'I read every message myself and answer the ones with enough in them to answer. If it is urgent, book a call.',
+      sentBody: 'Thanks for telling me what you’re working on. If you’d like to talk it through, you can book a call with me.',
       book: 'Book a call',
       orEmail: 'Prefer email?',
     },
@@ -251,7 +239,6 @@ const UI = {
     // The email gate of a report at /d/<slug> (pages/ReportPage.tsx). The
     // report itself stays in the language it was written in.
     report: {
-      kicker: 'danielforeroj / report',
       byline: 'A report by Daniel Forero',
       gateTitle: 'Enter your email to read it',
       gateBody: 'One step, asked once on this browser. No code to confirm and no newsletter.',
@@ -285,69 +272,38 @@ const UI = {
 
     grow: {
       title: 'Growth diagnostic',
-      seoTitle: 'Free growth diagnostic for your company',
-      description:
-        'Six questions, two minutes: tell me what is holding your company back and get a three-point readout written from your answers, plus the next step.',
-      kicker: 'danielforeroj / grow',
-      introTitle: 'What is holding your company back?',
-      introBody:
-        'Six multiple-choice questions, two minutes. At the end you get a three-point readout written from your answers, and the next step.',
-      points: [
-        'For owners and leaders of companies that already sell.',
-        '+US$600M raised for clients.',
-        'Free, no strings attached.',
-      ],
-      start: 'Start',
-      next: 'Next',
+      seoTitle: 'Free growth diagnostic for founders',
+      description: 'Answer six questions about your business. Get a free plan with a metric to track, a test to run today and a date to check the results.',
+      introTitle: 'What’s holding',
+      accent: 'sales back?',
+      introBody: 'Get a three-step plan based on your answers. See what to measure, what to try today and when to check the results.',
+      start: 'Get my free diagnostic',
+      detail: '6 questions · 2 minutes',
+      sample: 'Sample diagnosis',
+      scenario: '“People ask for a quote, then go quiet.”',
+      labels: ['What to measure', 'What to try today', 'Who checks back and when'],
+      next: 'Continue',
       back: 'Back',
       step: (n: number, total: number) => `Question ${n} of ${total}`,
-      pickOne: 'Pick one',
-      pickMany: 'Pick one or more',
-      contactTitle: 'Who is the readout for?',
-      contactBody: 'Your readout is on the next screen. With your email I can write to you if I see something else in your answers.',
-      submit: 'See my readout',
-      resultKicker: 'Your readout',
-      resultTitle: 'What I see in your answers',
-      book: 'Book a call',
-      bookNote: 'A call with me, with your answers already read.',
+      pickOne: 'Choose one to continue',
+      pickMany: 'Choose all that apply',
+      contactTitle: 'Your plan is ready.',
+      contactBody: 'Enter your name and email to see it here. I may follow up about your answers.',
+      optional: 'Add company details (optional)',
+      submit: 'See my plan',
+      sending: 'Opening your plan…',
+      resultTitle: 'Your next three steps',
+      book: 'Discuss my plan with Daniel',
+      bookNote: 'Bring your questions. I’ll have your answers.',
       restart: 'Start over',
+      faq: 'Before you start',
+      questions: [
+        ['Who is this for?', 'Founders and teams that already sell a product or service and want to know what to fix first.'],
+        ['What do I get?', 'You’ll see three recommendations based on your answers. You can try them on your own, without booking a call.'],
+        ['What does it cost?', 'It’s free. At the end I ask for your name and email so I can follow up about your business.'],
+      ],
     },
 
-    geo: {
-      title: 'Free GEO scan',
-      seoTitle: 'Free GEO scan: does AI recommend you?',
-      description:
-        'I asked AI who the best is in your category: are you in the answer? A free 5-question scan, no account and no card, report in under ten minutes.',
-      kicker: 'danielforeroj / geo',
-      introTitle: 'I asked AI who the best is in your category. Are you in the answer?',
-      introBody:
-        'More and more buyers ask an AI assistant who to buy from, and the answer names three or four companies. This free scan shows you whether you are one of them.',
-      points: [
-        'Five real buyer questions from your category, each asked ten times to an AI with web search on.',
-        'The report shows which companies it names and which sources it reads, at a link you can share.',
-        'No account and no card. It lands in under ten minutes.',
-      ],
-      formTitle: 'Leave your details and I will take you to the scan',
-      formBody: 'The scan runs on unboundgeo.com, the tool we use with clients. You pick the market and the language of the questions there.',
-      submit: 'Go to the free scan',
-      sentTitle: 'Done. Taking you to the scan.',
-      manual: 'If it does not open, go here',
-    },
-    links: {
-      title: 'Links',
-      description: 'Where to start with Daniel Forero: the free AI guide, the free GEO scan, the growth diagnostic, and working together.',
-      kicker: 'danielforeroj / links',
-      heading: 'Daniel Forero',
-      standfirst: 'Co-founder of Unbound. Pick the one that fits where you are.',
-      entries: {
-        guia: { title: 'Free AI guide for your business', body: 'A short quiz, then the guide and the library tailored to your company.', cta: 'Take the quiz' },
-        geo: { title: 'Free GEO scan', body: 'Five buyer questions asked to AI: does it recommend you or your competitor? Report in under ten minutes.', cta: 'Run the scan' },
-        crecer: { title: 'Free growth diagnostic', body: 'Six questions, three concrete points to grow your company.', cta: 'Start the diagnostic' },
-        trabajar: { title: 'Work with me', body: 'Between pre-seed and Series B with a real product and no traction? Tell me about the company.', cta: 'Write to me' },
-      },
-      book: 'Or book a call directly',
-      capacity: 'This week we have {n} spots for diagnostics and scans.',
-    },
   },
 
   es: {
@@ -357,43 +313,29 @@ const UI = {
     openMenu: 'Abrir el menú principal',
     menu: 'Menú',
     close: 'Cerrar',
-    nav: { index: 'Inicio', about: 'Sobre mí', writing: 'Escritos', research: 'Investigación', downloads: 'Descargas', work: 'Trabaja conmigo' },
+    nav: { services: 'Servicios', geo: 'Unbound GEO', index: 'Inicio', about: 'Sobre mí', writing: 'Artículos', research: 'Investigación', downloads: 'Descargas', work: 'Trabaja conmigo', resources: 'Recursos gratis' },
     langSwitchLabel: 'Idioma',
     langSwitchTo: 'Read in English',
-    footerLine: 'Operar · Construir · Invertir',
-
     home: {
       introAria: 'Introducción',
-      statusAria: 'Estado',
       portraitAlt: 'Daniel Forero, cofundador de Unbound Operators',
-      live: 'Operando',
-      tagsAria: 'También',
-      serviceVertical: 'Vertical de servicios',
-      launchingTitle: 'Lo que estamos lanzando',
-      launchingKicker: 'Verticales de producto, socios y medios',
-      open: 'Abrir',
-      activeTitle: 'Dónde estoy activo',
-      activeKicker: 'Roles actuales',
-      whoTitle: '¿Quién es este tipo?',
-      whoKicker: 'Trayectoria',
-      writingTitle: 'Escritos',
-      allWriting: 'Todos los escritos →',
-      read: 'Leer ↗',
-      contactAria: 'Contacto',
-      contactKicker: 'Escríbeme',
-      status: { Live: 'Activo', Launching: 'Lanzando', Private: 'Privado', Active: 'Activo', NDA: 'NDA' } as Record<string, string>,
+      more: 'Sobre mí',
+      toolsTitle: 'Recursos gratis',
+      writingTitle: 'Últimos artículos',
+      allWriting: 'Todos los artículos',
+      contact: 'Trabajemos juntos.',
+      email: 'Escríbeme',
     },
 
     list: {
-      kicker: 'Biblioteca',
       titles: { blog: 'Blog', research: 'Investigación', lead_magnet: 'Descargas' },
       standfirst: {
-        blog: 'Narrativa, notas de operación y pensamiento de GTM probado en campo para equipos de AI y Web3.',
+        blog: 'Lo que aprendo sobre posicionamiento, producto e inteligencia artificial.',
         research: 'Marcos, experimentos y notas de mercado para equipos que construyen en categorías emergentes.',
         lead_magnet: 'Plantillas, checklists y material práctico hecho para que el trabajo avance.',
       },
       meta: {
-        blog: 'Narrativa, notas de operación y pensamiento de GTM probado en campo para equipos de AI y Web3. Todo el blog de Daniel Forero.',
+        blog: 'Daniel Forero escribe sobre posicionamiento, lanzamiento de productos y uso de la IA en el trabajo diario, con ejemplos de su experiencia en Unbound.',
         research:
           'Marcos, experimentos y notas de mercado para equipos en categorías emergentes. Daniel Forero sobre AI, Web3, cuántica y fintech.',
         lead_magnet:
@@ -410,7 +352,6 @@ const UI = {
       published: 'Publicado el',
       download: 'Descargar',
       notFoundTitle: 'Publicación no encontrada',
-      notFoundKicker: 'No existe',
       notFoundBody: 'La publicación que buscas no existe.',
     },
 
@@ -418,7 +359,6 @@ const UI = {
 
     notFound: {
       title: 'Página no encontrada',
-      kicker: 'Error 404',
       heading: 'Página no encontrada',
       body: 'Esa página no existe. Puede que se haya movido, o que el enlace que te trajo aquí esté mal.',
       home: 'Volver al inicio',
@@ -428,7 +368,6 @@ const UI = {
       title: 'Virtual Coffee',
       description:
         'Agenda un virtual coffee con Daniel Forero: una conversación enfocada para ideas, intros, notas de operación o hacia dónde van AI y Web3.',
-      kicker: 'Conversación',
       standfirst: 'Una conversación enfocada para ideas, intros, notas de operación o hacia dónde van AI y Web3.',
       open: 'Abrir',
       iframeTitle: 'Agenda un virtual coffee con Daniel Forero',
@@ -436,21 +375,18 @@ const UI = {
 
     work: {
       title: 'Trabaja conmigo',
-      description:
-        'Founders entre pre-seed y Serie B, con producto real y sin tracción: escríbele a Daniel Forero. +US$600M levantados para clientes.',
-      kicker: 'Asesoría y ejecución',
-      standfirst: 'Escríbeme. Leo cada email yo mismo, y respondo los que traen suficiente información para responder.',
-      helpsKicker: 'Lo que ayuda',
+      description: 'Trabaja con Daniel Forero en una estrategia de growth basada en datos de GEO, posicionamiento de marca y mensajes que ayuden a tus clientes a elegirte.',
+      standfirst: 'Yo mismo leo los mensajes. Cuéntame lo suficiente para entender dónde puedo ayudarte.',
+      helpsKicker: 'Qué incluir',
       helps: [
-        'Qué hace la empresa y dónde opera.',
-        'Qué está realmente trabado: crecimiento, operaciones con AI, posicionamiento, alianzas, levantamiento de capital.',
-        'Qué has intentado ya.',
-        'El plazo con el que estás trabajando.',
+        'Qué vendes y quién te compra.',
+        'Qué te gustaría que se entendiera mejor de tu producto.',
+        'Qué has probado y cómo te fue.',
       ],
       mailSubject: 'Trabajar contigo',
-      phrase: 'Si estás entre pre-seed y Serie B, con un producto real y sin tracción, escríbeme.',
-      credential: '+US$600M levantados para clientes. Entre los equipos con los que he trabajado están Mysten Labs (Sui), Synthetix, Cudis, Nansen y RappiPay.',
-      formTitle: 'Cuéntame de la empresa',
+      phrase: '¿En qué te puedo ayudar?',
+      credential: 'Uso datos de GEO para entender cómo descubren tu marca. Con tu equipo trabajo en el posicionamiento, el mensaje y los canales de crecimiento.',
+      formTitle: 'Cuéntame de tu negocio',
       stageLabel: 'Etapa',
       stages: [
         ['pre-seed', 'Pre-seed'],
@@ -461,11 +397,11 @@ const UI = {
         ['established', 'Empresa establecida'],
         ['other', 'Otra'],
       ] as [string, string][],
-      messageLabel: '¿Qué está trabado y qué has intentado?',
-      messagePlaceholder: 'El producto, el mercado, dónde se frena la tracción, el plazo.',
+      messageLabel: '¿Qué te gustaría cambiar?',
+      messagePlaceholder: '¿Qué ofreces? ¿Cómo lo describen hoy tus clientes o los asistentes de IA?',
       submit: 'Enviar',
       sentTitle: 'Recibido.',
-      sentBody: 'Leo cada mensaje yo mismo y respondo los que traen suficiente información para responder. Si es urgente, agenda una llamada.',
+      sentBody: 'Gracias por contarme en qué estás trabajando. Si prefieres hablarlo, puedes agendar una llamada conmigo.',
       book: 'Agenda una llamada',
       orEmail: '¿Prefieres escribir por email?',
     },
@@ -483,7 +419,6 @@ const UI = {
     },
 
     report: {
-      kicker: 'danielforeroj / informe',
       byline: 'Un informe de Daniel Forero',
       gateTitle: 'Escribe tu email para leerlo',
       gateBody: 'Un solo paso, y solo una vez en este navegador. Sin códigos de confirmación y sin boletines.',
@@ -516,70 +451,38 @@ const UI = {
 
     grow: {
       title: 'Diagnóstico de crecimiento',
-      seoTitle: 'Diagnóstico de crecimiento gratis para tu empresa',
-      description:
-        'Seis preguntas, dos minutos: dime qué frena el crecimiento de tu empresa y recibe una lectura de tres puntos con tus respuestas y el siguiente paso.',
-      kicker: 'danielforeroj / crecer',
-      introTitle: '¿Qué frena el crecimiento de tu empresa?',
-      introBody:
-        'Seis preguntas de opción múltiple, dos minutos. Al final recibes una lectura de tres puntos escrita con tus respuestas, y el siguiente paso.',
-      points: [
-        'Para dueños y líderes de empresas que ya venden.',
-        '+US$600M levantados para clientes.',
-        'Gratis y sin compromiso.',
-      ],
-      start: 'Empezar',
-      next: 'Siguiente',
+      seoTitle: 'Diagnóstico de crecimiento gratis',
+      description: 'Responde seis preguntas sobre tu empresa. Recibe un plan gratis con una métrica, una prueba para hoy y una fecha para revisar cómo te fue.',
+      introTitle: '¿Qué frena',
+      accent: 'tus ventas?',
+      introBody: 'Recibe un plan de tres pasos según tus respuestas. Verás qué medir, qué probar hoy y cuándo revisar si funcionó.',
+      start: 'Hacer el diagnóstico gratis',
+      detail: '6 preguntas · 2 minutos',
+      sample: 'Ejemplo de diagnóstico',
+      scenario: '“Me piden una cotización y después no contestan.”',
+      labels: ['Qué medir', 'Qué probar hoy', 'Quién lo revisa y cuándo'],
+      next: 'Continuar',
       back: 'Atrás',
       step: (n: number, total: number) => `Pregunta ${n} de ${total}`,
-      pickOne: 'Elige una opción',
-      pickMany: 'Elige una o más',
-      contactTitle: '¿A nombre de quién va la lectura?',
-      contactBody: 'Tu lectura sale en la siguiente pantalla. Con tu email te puedo escribir si veo algo más en tus respuestas.',
-      submit: 'Ver mi lectura',
-      resultKicker: 'Tu lectura',
-      resultTitle: 'Lo que veo en tus respuestas',
-      book: 'Agenda una llamada',
-      bookNote: 'Una llamada conmigo, con tus respuestas ya leídas.',
+      pickOne: 'Elige una opción para continuar',
+      pickMany: 'Elige todas las que apliquen',
+      contactTitle: 'Tu plan está listo.',
+      contactBody: 'Escribe tu nombre y correo para verlo aquí. Puede que te escriba para conversar sobre tus respuestas.',
+      optional: 'Agregar datos de la empresa (opcional)',
+      submit: 'Ver mi plan',
+      sending: 'Abriendo tu plan…',
+      resultTitle: 'Tus próximos tres pasos',
+      book: 'Revisar mi plan con Daniel',
+      bookNote: 'Trae tus preguntas. Yo ya tendré tus respuestas.',
       restart: 'Volver a empezar',
+      faq: 'Antes de empezar',
+      questions: [
+        ['¿Para quién es?', 'Para fundadores y equipos que ya venden un producto o servicio y quieren decidir qué mejorar primero.'],
+        ['¿Qué recibo?', 'Vas a ver tres recomendaciones basadas en tus respuestas. Puedes ponerlas en práctica por tu cuenta, sin agendar una llamada.'],
+        ['¿Cuánto cuesta?', 'Es gratis. Al final te pido tu nombre y correo para poder escribirte sobre tu negocio.'],
+      ],
     },
 
-    geo: {
-      title: 'Escaneo GEO gratis',
-      seoTitle: 'Escaneo GEO gratis: ¿te recomienda la IA?',
-      description:
-        'Le pregunté a la IA quién es el mejor en tu categoría: ¿sales tú? Escaneo gratis de 5 preguntas, sin cuenta ni tarjeta, informe en menos de 10 minutos.',
-      kicker: 'danielforeroj / geo',
-      introTitle: 'Le pregunté a la IA quién es el mejor en tu categoría. ¿Sales tú?',
-      introBody:
-        'Cada vez más compradores le piden a una IA que les recomiende a quién comprarle, y la respuesta nombra a tres o cuatro empresas. Este escaneo gratis te muestra si tú estás entre ellas.',
-      points: [
-        'Cinco preguntas reales de compradores de tu categoría, cada una hecha 10 veces a una IA con búsqueda web.',
-        'El informe muestra qué empresas nombra y qué fuentes consulta, en un enlace que puedes compartir.',
-        'Sin cuenta y sin tarjeta. Llega en menos de 10 minutos.',
-      ],
-      formTitle: 'Déjame tus datos y te llevo al escaneo',
-      formBody:
-        'El escaneo corre en unboundgeo.com, la herramienta que usamos con clientes. El sitio está en inglés, pero ahí eliges tu país y las preguntas pueden ir en español.',
-      submit: 'Ir al escaneo gratis',
-      sentTitle: 'Listo. Te llevo al escaneo.',
-      manual: 'Si no se abre, entra aquí',
-    },
-    links: {
-      title: 'Enlaces',
-      description: 'Por dónde empezar con Daniel Forero: la guía gratis de IA, el escaneo GEO gratis, el diagnóstico de crecimiento y trabajar juntos.',
-      kicker: 'danielforeroj / enlaces',
-      heading: 'Daniel Forero',
-      standfirst: 'Cofundador de Unbound. Elige el que va con el momento de tu empresa.',
-      entries: {
-        guia: { title: 'Guía gratis de IA para tu negocio', body: 'Un quiz corto y recibes la guía y la biblioteca a la medida de tu empresa.', cta: 'Hacer el quiz' },
-        geo: { title: 'Escaneo GEO gratis', body: 'Cinco preguntas de compradores a la IA: te recomienda a ti o a tu competencia? Informe en menos de 10 minutos.', cta: 'Hacer el escaneo' },
-        crecer: { title: 'Diagnóstico gratis de crecimiento', body: 'Seis preguntas y tres puntos concretos para crecer tu empresa.', cta: 'Empezar el diagnóstico' },
-        trabajar: { title: 'Trabaja conmigo', body: 'Estás entre pre-seed y Serie B, con producto y sin tracción? Cuéntame de la empresa.', cta: 'Escríbeme' },
-      },
-      book: 'O agenda una llamada directo',
-      capacity: 'Esta semana tenemos {n} cupos para diagnósticos y escaneos.',
-    },
   },
 };
 

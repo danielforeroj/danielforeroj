@@ -1,0 +1,144 @@
+/* Each part of the GEO story uses the original figures and Daniel's palette. */
+.clinic {
+  background: var(--paper);
+  border-block: 1px solid var(--line);
+}
+.clinic__layout, .geo-demo, .geo-book {
+  display: grid;
+  grid-template-columns: 42% minmax(0,1fr);
+  align-items: center;
+  gap: 8%;
+  padding-block: clamp(64px, 7vw, 108px);
+}
+:is(.clinic, .geo-demo, .geo-book, .buyer-proof) h2 {
+  font-size: clamp(42px, 5vw, 72px);
+  font-weight: 550;
+  line-height: 1.03;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+:is(.clinic, .geo-demo) h2 span { display: block; color: var(--accent); }
+:is(.clinic, .geo-demo, .geo-book, .buyer-proof) p, .geo-questions details p {
+  font-size: clamp(17px, 1.38vw, 20px);
+  line-height: 1.52;
+  color: var(--muted);
+  text-wrap: pretty;
+  letter-spacing: -.014em;
+  margin-top: 21px;
+}
+.clinic .text-link, .geo-demo .text-link { color: var(--accent); margin-top: 16px; }
+.clinic figure { justify-self: center; width: 100%; max-width: 535px; }
+.clinic__score {
+  display: flex;
+  align-items: center;
+  gap: 10%;
+  padding-block: 30px;
+}
+.clinic__dots {
+  display: grid;
+  width: 43%;
+  grid-template-columns: repeat(5, 1fr);
+  flex: none;
+  gap: clamp(8px, 1.1vw, 16px);
+}
+.clinic__dots i { display: block; border-radius: 50%; aspect-ratio: 1; background: #324348; }
+.clinic__dots i:first-child {
+  background: var(--red);
+  box-shadow: 0 0 16px #ff244ba3, 0 0 48px #ff254340;
+}
+.clinic__score strong { font: 500 min(10vw, 138px)/1 var(--font-display); letter-spacing: -.035em; }
+.clinic__score strong span { color: var(--muted-2); font-size: .64em; margin-left: .12em; letter-spacing: -.045em; }
+.clinic__score p { font-size: 16px; margin-top: 8px; }
+.clinic figcaption { padding-top: 16px; border-top: 1px solid var(--line); }
+.clinic figcaption a { font-size: 14px; color: var(--muted-2); display: inline-flex; align-items: center; gap: 12px; }
+.clinic figcaption a:hover { color: var(--accent); }
+.clinic figcaption .arrow { width: 16px; }
+.geo-demo .geo-demo__note { font-size: 15px; color: var(--muted-2); }
+.geo-demo__report { border: 1px solid #30404e; background: var(--surface); border-radius: 6px; overflow: hidden; }
+.geo-demo__steps { display: flex; border-bottom: 1px solid var(--line); }
+.geo-demo__steps button {
+  flex: 1;
+  font-weight: 600;
+  font-size: 17px;
+  padding: 18px 4px;
+  color: var(--muted);
+  outline-offset: -4px;
+}
+.geo-demo__steps button:hover, .geo-demo__steps button[aria-pressed="true"] {
+  background-color: #102528;
+  color: var(--accent);
+  box-shadow: 0 -2px inset;
+}
+.geo-demo__view { padding: clamp(22px, 2.55vw, 40px); min-height: 405px; }
+.geo-demo__view h3 { font-size: clamp(24px, 2.2vw, 32px); line-height: 1.16; letter-spacing: -.045em; font-weight: 550; }
+.geo-demo__view p { font-size: 16px; }
+.geo-demo__view dl, .geo-demo__pitch { display: grid; align-content: center; min-height: 156px; margin-top: 20px; gap: 14px; }
+.geo-demo__view dl > div { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: 16px; letter-spacing: -.015em; }
+.geo-demo__view dd { font: 500 14px var(--font-mono); }
+.geo-demo__view dl > div > div { grid-column: 1 / -1; height: 7px; background: var(--line); }
+.geo-demo__view dl i { display: block; background: #718698; height: 100%; transform-origin: 0 0; }
+.geo-demo__view dl > div:last-child i { background: var(--accent); }
+.geo-demo__pitch { display: flex; align-items: center; min-height: 120px; font: 500 clamp(19px, 1.7vw, 24px)/1.2 var(--font-display); color: var(--accent); }
+.geo-demo__pitch .arrow { color: var(--text); }
+.geo-demo__view .text-link { font-size: 14px; min-height: 36px; }
+.buyer-proof { background: var(--paper); border-top: 1px solid var(--line); }
+.buyer-proof strong { color: var(--accent); font: 550 clamp(50px, 5.4vw, 78px)/1 var(--font-display); letter-spacing: -.07em; }
+.buyer-proof .frame > div { display: flex; flex-direction: column; align-items: start; }
+.buyer-proof .frame {
+  display: grid;
+  grid-template-columns: minmax(0,1.08fr) repeat(2,minmax(0,1fr));
+  gap: 5%;
+  padding-block: clamp(48px, 5vw, 78px);
+}
+.buyer-proof h2 { font-size: clamp(33px, 3.15vw, 48px); }
+.buyer-proof p { margin-block: 17px 10px; font-size: 17px; color: var(--muted); }
+.buyer-proof .text-link { font-size: 15px; margin-top: auto; outline-color: currentColor; }
+.geo-questions { border-top: 1px solid var(--line); }
+.geo-questions details { border-bottom: 1px solid var(--line); }
+.geo-questions summary {
+  gap: 16px;
+  padding-block: 23px;
+  display: grid;
+  grid-template-columns: 1fr 20px;
+  align-items: center;
+  font: 550 clamp(19px, 1.65vw, 25px)/1.24 var(--font-display);
+  letter-spacing: -.035em;
+  cursor: pointer;
+  list-style: none;
+}
+.geo-questions summary::-webkit-details-marker { display: none; }
+.geo-questions details:first-child summary { padding-top: 0; }
+.geo-questions summary:hover, .geo-questions details[open] summary { color: var(--accent); }
+.geo-questions details p { margin: 0 0 24px; font-size: 17px; }
+.geo-book { border-top: 1px solid var(--line); grid-template-columns: minmax(0,1fr) auto; }
+.geo-book .intro__actions { margin: 0; gap: 12px; }
+.geo-book h2 { font-size: clamp(38px, 4vw, 60px); }
+@media (prefers-reduced-motion: no-preference) {
+  .geo-demo__view dl i { animation: geoBar .52s ease-out; }
+  .geo-demo__view, .geo-questions details[open] p { animation: arrive .32s ease-out; }
+  @keyframes geoBar { from { transform: scaleX(0); } }
+}
+@media (max-width: 1050px) {
+  .clinic__layout, .geo-demo { gap: 5%; }
+  .buyer-proof .frame { grid-template-columns: 1fr 1fr; gap: 24px 40px; }
+  .buyer-proof .frame > div:first-child { grid-column: span 2; }
+  .geo-book { grid-template-columns: 1fr; gap: 26px; }
+}
+@media (max-width: 810px) {
+  .clinic__layout, .geo-demo { grid-template-columns: 1fr; gap: 25px; }
+  .clinic__layout, .geo-demo, .geo-book { padding-block: 48px; }
+  .clinic__score { padding-block: 12px 26px; }
+  .clinic__score strong { font-size: clamp(68px, 20vw, 120px); }
+  .clinic__score p { font-size: 14px; }
+  .geo-demo__view { min-height: 380px; }
+  .geo-demo__steps button { font-size: 15px; padding: 14px 3px; }
+  .geo-demo__view dl > div { font-size: 14px; overflow-wrap: anywhere; }
+}
+@media (max-width: 640px) {
+  .buyer-proof .frame { grid-template-columns: 1fr; gap: 24px; }
+  .buyer-proof .frame > div:first-child { grid-column: auto; }
+  .buyer-proof p { margin-block: 11px 4px; }
+  .geo-book .intro__actions { display: grid; }
+  .geo-demo__view { padding: 20px 16px; }
+  .geo-demo__view .text-link { margin-top: 8px; }
+}

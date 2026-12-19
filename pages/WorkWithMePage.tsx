@@ -4,7 +4,7 @@ import { SITE } from '../data/siteConfig';
 import Seo from '../lib/SeoHead';
 import { localePath, useLang, useUi } from '../lib/i18n';
 import { attribution } from '../lib/ai/context';
-import { BOOKING_URL, sendLead } from '../lib/lead';
+import { introBookingUrl, sendLead } from '../lib/lead';
 import { LeadFields, validateFields, type LeadField } from '../components/LeadFields';
 
 // The entry point for founders (pillar P5, and the English feeds): the
@@ -72,67 +72,63 @@ const WorkWithMePage: React.FC = () => {
   return (
     <section className="aif">
       <Seo title={`${t.title} | ${SITE.name}`} description={t.description} path={localePath('/work-w-me', lang)} />
-      <div className="aif-panel">
+      <div className="aif-panel contact-layout">
         <div className="aif-step">
-          <p className="aif-kicker">{t.kicker}</p>
           <h1 className="aif-title">{t.phrase}</h1>
           <p className="aif-body">{t.credential}</p>
 
-          <p className="aif-kicker">{t.helpsKicker}</p>
+          <h2 className="aif-subtitle">{t.helpsKicker}</h2>
           <ul className="aif-points">
             {t.helps.map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
-
-          <hr className="aif-sep" />
-
-          {sent ? (
-            <div role="status" className="aif-step">
-              <h2 className="aif-title">{t.sentTitle}</h2>
-              <p className="aif-body">{t.sentBody}</p>
-              <div className="aif-actions">
-                <a className="aif-btn" href={BOOKING_URL} target="_blank" rel="noopener">
-                  {t.book}
-                </a>
-              </div>
-            </div>
-          ) : (
-            <form noValidate onSubmit={submit} className="aif-step">
-              <h2 className="aif-title aif-title--body">{t.formTitle}</h2>
-              <p className="aif-meta">{t.standfirst}</p>
-              <LeadFields
-                idPrefix="wwm"
-                fields={fields}
-                values={values}
-                errors={errors}
-                optionalLabel={l.optional}
-                onChange={(k, v) => {
-                  setValues((s) => ({ ...s, [k]: v }));
-                  if (errors[k]) setErrors((x) => ({ ...x, [k]: undefined }));
-                }}
-                hp={hp}
-                onHp={setHp}
-              />
-              {formError ? (
-                <p className="aif-error" role="alert">
-                  {formError}
-                </p>
-              ) : null}
-              <div className="aif-actions">
-                <button type="submit" className="aif-btn" disabled={busy}>
-                  {t.submit}
-                </button>
-                <span className="aif-meta">
-                  {t.orEmail}{' '}
-                  <a className="aif-link" href={mailto(t.mailSubject)}>
-                    {PROFILE.email}
-                  </a>
-                </span>
-              </div>
-            </form>
-          )}
         </div>
+        {sent ? (
+          <div role="status" className="aif-step">
+            <h2 className="aif-title">{t.sentTitle}</h2>
+            <p className="aif-body">{t.sentBody}</p>
+            <div className="aif-actions">
+              <a className="aif-btn" href={introBookingUrl('work')} target="_blank" rel="noopener">
+                {t.book}
+              </a>
+            </div>
+          </div>
+        ) : (
+          <form noValidate onSubmit={submit} className="aif-step">
+            <h2 className="aif-title aif-title--body">{t.formTitle}</h2>
+            <p className="aif-meta">{t.standfirst}</p>
+            <LeadFields
+              idPrefix="wwm"
+              fields={fields}
+              values={values}
+              errors={errors}
+              optionalLabel={l.optional}
+              onChange={(k, v) => {
+                setValues((s) => ({ ...s, [k]: v }));
+                if (errors[k]) setErrors((x) => ({ ...x, [k]: undefined }));
+              }}
+              hp={hp}
+              onHp={setHp}
+            />
+            {formError ? (
+              <p className="aif-error" role="alert">
+                {formError}
+              </p>
+            ) : null}
+            <div className="aif-actions">
+              <button type="submit" className="aif-btn" disabled={busy}>
+                {t.submit}
+              </button>
+              <span className="aif-meta">
+                {t.orEmail}{' '}
+                <a className="aif-link" href={mailto(t.mailSubject)}>
+                  {PROFILE.email}
+                </a>
+              </span>
+            </div>
+          </form>
+        )}
       </div>
     </section>
   );

@@ -8,6 +8,7 @@
   <script>
     (function () {
       window.dataLayer = window.dataLayer || []
+      if (['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)) return
       // Gated reports (/d/<slug>, /es/d/<slug>) carry no third-party analytics:
       // their visits are recorded first-party (lib/reportTrack.ts).
       if (/^\/(es\/)?d\//.test(window.location.pathname)) return
@@ -35,16 +36,12 @@
 
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#130b10" />
-
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#06090e" />
+  <link rel="icon" href="/mark.svg" type="image/svg+xml" />
 
   <link rel="stylesheet" href="/index.css" />
-  <link rel="stylesheet" href="/console.css" />
+  <link rel="stylesheet" href="/landing.css" />
   <link rel="stylesheet" href="/ai.css" />
   <link rel="stylesheet" href="/ai-reader.css" />
   <link rel="stylesheet" href="/kit.css" />

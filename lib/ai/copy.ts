@@ -8,9 +8,9 @@ const COPY = {
   es: {
     // Head copy. The prerendered HTML carries the Spanish pair, which is the
     // default language; the client swaps it once it knows what the visitor reads.
-    seoTitle: 'Recursos de AI para operar tu empresa',
+    seoTitle: 'Recursos de IA para operar tu empresa',
     seoBody:
-      'Responde unas preguntas sobre tu empresa en 2 minutos y te doy acceso a los recursos de AI que aplican a tu caso.',
+      'Responde unas preguntas sobre tu empresa en 2 minutos y te doy acceso a los recursos de IA que aplican a tu caso.',
     loading: 'Cargando',
     back: 'Atrás',
     next: 'Siguiente',
@@ -39,7 +39,7 @@ const COPY = {
     retry: 'Reintentar',
     langSwitch: 'English',
     // library
-    libraryKicker: 'Recursos de AI',
+    libraryKicker: 'Recursos de IA',
     libraryTitle: (name: string) => (name ? `Tus recursos, ${name.split(' ')[0]}` : 'Tus recursos'),
     librarySub: (company: string) =>
       company ? `Elegidos para ${company} según lo que me contaste.` : 'Elegidos según lo que me contaste.',

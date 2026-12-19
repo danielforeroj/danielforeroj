@@ -49,7 +49,6 @@ const PostListPage: React.FC<PostListPageProps> = ({ type }) => {
         ]}
       />
       <header className="page-header">
-        <p className="section-kicker">{t.list.kicker}</p>
         <h1 className="page-title">{title}</h1>
         <p className="article-excerpt">{t.list.standfirst[type]}</p>
       </header>

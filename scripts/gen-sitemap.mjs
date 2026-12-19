@@ -151,16 +151,15 @@ ${pages
 const llms = `# Daniel Forero
 
 > Daniel Forero is the co-founder of Unbound (Unbound Operators LLC,
-> https://unboundoperators.com). He helps companies, traditional and tech, grow:
-> with technology and AI, marketing and communications, business development
-> and connections, advisory, and capital. He has supported founders through
-> more than US$600M in raises. danielforeroj.com is his official site.
+> https://unboundhq.io). He builds growth strategies from data on the brands
+> and sources AI recommends, starting with positioning and messaging.
+> He has helped other companies raise over US$600 million. danielforeroj.com is his official site.
 
 Who he is, in full: ${ORIGIN}/about (English) and ${ORIGIN}/es/sobre-mi (Spanish).
 
-Unbound works through two divisions: Unbound (https://withunbound.com), the
-growth partner for companies building in AI, fintech and Web3 from pre-seed to
-Series B, and Unbound Growth Partners (https://unboundgrowthpartners.com), for
+Unbound (https://unboundhq.io) builds Unbound GEO, OnDuty, Selah and Unbound OS.
+Its two agencies are Unbound (https://withunbound.com) for frontier technology
+companies and Unbound Growth Partners (https://unboundgrowthpartners.com) for
 established businesses. Daniel is also a GTM mentor at Outlier Ventures and
 hosts the AI and frontier technology vertical of the Spanish-language podcast
 Anotelo.
@@ -181,7 +180,7 @@ co-founder of Unbound.
 
 This file lists every page on danielforeroj.com with a short description. Every
 page is published in English and Spanish: the Spanish versions of the site live
-under /es (the about page is /es/sobre-mi); the /ai guide, the /geo scan and the
+under /es (the about page is /es/sobre-mi); the /ai guide, the Unbound GEO plans at /geo and the
 /crecer growth diagnostic were written in Spanish, and their English versions
 live at /en/ai, /en/geo and /en/grow.
 

@@ -1,10 +1,10 @@
 import React from 'react';
 import Seo from '../lib/SeoHead';
 import { SITE } from '../data/siteConfig';
-import { useLang, type Lang } from '../lib/i18n';
+import { useLang, useLinkLocation, type Lang } from '../lib/i18n';
 import { pushEvent } from '../lib/ai/context';
 import { kitPath, publishedKits, type KitEntry } from '../data/kits';
-import { outgoingR } from './LinksPage';
+import { entryQuery } from '../lib/social';
 
 // Every kit the faceless videos promise, in one list (2026-11-27): /kit (Spanish) and
 // /en/kit (English). Where a TikTok or YouTube comment is answered with a typed URL,
@@ -14,18 +14,16 @@ import { outgoingR } from './LinksPage';
 
 const UI = {
   es: {
-    kicker: 'danielforeroj / kits',
     title: 'Los kits de los videos',
-    body: 'Cada video cierra con una palabra. Esta es la lista completa: abra el que le prometió el video.',
+    body: 'Busca la palabra del video y abre el kit para usar las plantillas.',
     word: 'Palabra',
     open: 'Abrir el kit',
     other: 'In English',
     description: 'Los kits que prometen los videos de Daniel Forero: plantillas, hojas y pasos para usar esta semana.',
   },
   en: {
-    kicker: 'danielforeroj / kits',
     title: 'The kits from the videos',
-    body: 'Every video closes with a word. This is the full list: open the one the video promised you.',
+    body: 'Find the keyword from the video and open the kit to use the templates.',
     word: 'Word',
     open: 'Open the kit',
     other: 'En español',
@@ -36,13 +34,9 @@ const UI = {
 const KitIndexPage: React.FC = () => {
   const lang = useLang();
   const t = UI[lang];
-  const [r, setR] = React.useState('kits');
-  React.useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const o = outgoingR(window.location.search);
-      setR(o === 'links' ? 'kits' : o);
-    }
-  }, []);
+  const { search } = useLinkLocation();
+  const query = entryQuery(search, 'kit');
+  const r = new URLSearchParams(query).get('r') ?? 'kits';
 
   const kits = publishedKits();
   const rows: { k: KitEntry; l: Lang }[] = [
@@ -55,7 +49,6 @@ const KitIndexPage: React.FC = () => {
       <Seo title={`${t.title} | ${SITE.name}`} description={t.description} path={lang === 'es' ? '/kit' : '/en/kit'} noIndex />
       <div className="aif-panel">
         <div className="aif-step">
-          <p className="aif-kicker">{t.kicker}</p>
           <h1 className="aif-title">{t.title}</h1>
           <p className="aif-body">{t.body}</p>
           <ul className="kit-list">
@@ -63,11 +56,11 @@ const KitIndexPage: React.FC = () => {
               const firstOther = l !== lang && (i === 0 || rows[i - 1].l === lang);
               return (
                 <React.Fragment key={`${k.slug}-${l}`}>
-                  {firstOther ? <li className="aif-kicker kit-list__sep">{t.other}</li> : null}
+                  {firstOther ? <li className="aif-meta kit-list__sep">{t.other}</li> : null}
                   <li>
                     <a
                       className="kit-list__item"
-                      href={`${kitPath(k.slug, l)}?r=${encodeURIComponent(r)}`}
+                      href={`${kitPath(k.slug, l)}${query}`}
                       onClick={() => pushEvent({ event: 'links_click', entry: `kit-${k.slug}-${l}`, r, lang })}
                     >
                       <span className="kit-list__word">{k.word}</span>

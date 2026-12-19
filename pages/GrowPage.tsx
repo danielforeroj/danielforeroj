@@ -1,10 +1,13 @@
 import React from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Arrow } from '../components/Artwork';
+import { DiagnosticLanding, Plan } from '../components/Landing';
 import Seo from '../lib/SeoHead';
 import { SITE } from '../data/siteConfig';
 import { localePath, useLang, useUi } from '../lib/i18n';
-import { attribution, prefersReducedMotion } from '../lib/ai/context';
+import { attribution, pushEvent } from '../lib/ai/context';
 import { QUESTIONS, answerLines, isComplete, readout, type DxAnswers, type DxQuestion } from '../lib/diagnostico';
-import { BOOKING_URL, sendLead } from '../lib/lead';
+import { introBookingUrl, sendLead } from '../lib/lead';
 import { LeadFields, validateFields, type LeadField } from '../components/LeadFields';
 
 // The growth diagnostic: the entry point for the growth, strategy, sales and
@@ -19,7 +22,10 @@ const GrowPage: React.FC = () => {
   const lang = useLang();
   const t = useUi().grow;
   const l = useUi().lead;
+  const { hash, pathname, search } = useLocation();
+  const navigate = useNavigate();
   const [step, setStep] = React.useState<Step>('intro');
+  const [companyOpen, setCompanyOpen] = React.useState(false);
   const [answers, setAnswers] = React.useState<DxAnswers>({});
   const [values, setValues] = React.useState<Record<string, string>>({});
   const [errors, setErrors] = React.useState<Record<string, string | undefined>>({});
@@ -28,25 +34,31 @@ const GrowPage: React.FC = () => {
   const [hp, setHp] = React.useState('');
   const [busy, setBusy] = React.useState(false);
   const panelRef = React.useRef<HTMLDivElement>(null);
-  const pending = React.useRef(false);
-
-  // Read ?r= on arrival, the same way /ai does, so it survives the steps.
-  React.useEffect(() => {
-    attribution();
-  }, []);
-
-  React.useEffect(() => {
-    if (step === 'intro') return;
-    panelRef.current?.focus({ preventScroll: true });
-    window.scrollTo({ top: 0 });
-  }, [step]);
-
   const order: Step[] = ['intro', ...QUESTIONS.map((q) => q.key), 'contact', 'result'];
   const idx = order.indexOf(step);
   const qIndex = QUESTIONS.findIndex((q) => q.key === step);
   const progress = step === 'intro' ? 0 : step === 'result' ? 100 : Math.round((idx / (order.length - 1)) * 100);
 
+  // A deep link from home or bio skips the introduction. Only read the hash
+  // after hydration, since fragments never reach the prerenderer.
+  React.useEffect(() => {
+    setStep(hash === '#start' ? QUESTIONS[0].key : 'intro');
+    setHint('');
+    setFormError('');
+  }, [hash]);
+
+  React.useEffect(() => {
+    if (step === 'intro') return;
+    panelRef.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+    pushEvent({ event: 'diagnostic_step', step, step_index: idx, r: attribution().src, lang });
+  }, [step, idx, lang]);
+
   const go = (s: Step) => {
+    if (s === 'intro') {
+      navigate(pathname + search, { replace: true });
+      return;
+    }
     setHint('');
     setStep(s);
   };
@@ -64,13 +76,8 @@ const GrowPage: React.FC = () => {
       setHint('');
       return;
     }
-    if (pending.current) return;
-    pending.current = true;
     setAnswers({ ...answers, [q.key]: value });
-    window.setTimeout(() => {
-      pending.current = false;
-      next();
-    }, prefersReducedMotion() ? 0 : 160);
+    next();
   };
 
   const fields: LeadField[] = [
@@ -82,6 +89,7 @@ const GrowPage: React.FC = () => {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     const errs = validateFields(fields, values, l);
     setErrors(errs);
     setFormError('');
@@ -114,17 +122,20 @@ const GrowPage: React.FC = () => {
   const q = qIndex >= 0 ? QUESTIONS[qIndex] : null;
   const selected = q ? (q.multi ? ((answers[q.key] as string[]) ?? []) : answers[q.key] ? [answers[q.key] as string] : []) : [];
 
+  const seo = <Seo title={`${t.seoTitle} | ${SITE.name}`} description={t.description} path={localePath('/crecer', lang)} />;
+  if (step === 'intro') return <>{seo}<DiagnosticLanding origin="grow" /></>;
+
   return (
-    <section className="aif">
-      <Seo title={`${t.seoTitle} | ${SITE.name}`} description={t.description} path={localePath('/crecer', lang)} />
+    <section className="aif diagnostic">
+      {seo}
 
       <div className="aif-top">
         <div className="aif-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={t.title}>
           <span style={{ width: `${progress}%` }} />
         </div>
         <div className="aif-bar">
-          {step !== 'intro' && step !== 'result' ? (
-            <button type="button" className="aif-link" onClick={back}>
+          {step !== 'result' ? (
+            <button type="button" className="aif-link" onClick={back} disabled={busy}>
               ← {t.back}
             </button>
           ) : (
@@ -135,31 +146,13 @@ const GrowPage: React.FC = () => {
       </div>
 
       <div className="aif-panel" ref={panelRef} tabIndex={-1} key={step}>
-        {step === 'intro' ? (
-          <div className="aif-step">
-            <p className="aif-kicker">{t.kicker}</p>
-            <h1 className="aif-title">{t.introTitle}</h1>
-            <p className="aif-body">{t.introBody}</p>
-            <ul className="aif-points">
-              {t.points.map((pt) => (
-                <li key={pt}>{pt}</li>
-              ))}
-            </ul>
-            <div className="aif-actions">
-              <button type="button" className="aif-btn" onClick={next}>
-                {t.start}
-              </button>
-            </div>
-          </div>
-        ) : null}
-
         {q ? (
           <div className="aif-step">
             <h1 className="aif-title" id={`dx-q-${q.key}`}>
               {q.title[lang]}
             </h1>
             <p className="aif-meta">{q.multi ? t.pickMany : t.pickOne}</p>
-            <div className="aif-options" role={q.multi ? 'group' : 'radiogroup'} aria-labelledby={`dx-q-${q.key}`}>
+            <div className="aif-options" role="group" aria-labelledby={`dx-q-${q.key}`}>
               {q.options.map((o, i) => {
                 const on = selected.includes(o.value);
                 return (
@@ -167,8 +160,7 @@ const GrowPage: React.FC = () => {
                     key={o.value}
                     type="button"
                     className={`aif-option${on ? ' is-on' : ''}`}
-                    role={q.multi ? 'checkbox' : 'radio'}
-                    aria-checked={on}
+                    aria-pressed={on}
                     onClick={() => pick(q, o.value)}
                   >
                     <span className="aif-option__key" aria-hidden="true">
@@ -209,7 +201,7 @@ const GrowPage: React.FC = () => {
             <p className="aif-body">{t.contactBody}</p>
             <LeadFields
               idPrefix="dx"
-              fields={fields}
+              fields={companyOpen ? fields : fields.slice(0, 2)}
               values={values}
               errors={errors}
               optionalLabel={l.optional}
@@ -220,6 +212,9 @@ const GrowPage: React.FC = () => {
               hp={hp}
               onHp={setHp}
             />
+            <button type="button" className="dx-optional" aria-expanded={companyOpen} onClick={() => setCompanyOpen(!companyOpen)}>
+              <span aria-hidden="true">{companyOpen ? '−' : '+'}</span> {t.optional}
+            </button>
             {formError ? (
               <p className="aif-error" role="alert">
                 {formError}
@@ -227,7 +222,7 @@ const GrowPage: React.FC = () => {
             ) : null}
             <div className="aif-actions">
               <button type="submit" className="aif-btn" disabled={busy}>
-                {t.submit}
+                {busy ? t.sending : t.submit} <Arrow />
               </button>
             </div>
           </form>
@@ -235,16 +230,11 @@ const GrowPage: React.FC = () => {
 
         {step === 'result' ? (
           <div className="aif-step" role="status">
-            <p className="aif-kicker">{t.resultKicker}</p>
             <h1 className="aif-title">{t.resultTitle}</h1>
-            <ol className="aif-readout">
-              {readout(answers, lang).map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ol>
+            <Plan lines={readout(answers, lang)} heading="h2" />
             <div className="aif-actions">
-              <a className="aif-btn" href={BOOKING_URL} target="_blank" rel="noopener">
-                {t.book}
+              <a className="aif-btn" href={introBookingUrl('diagnostic')} onClick={() => pushEvent({ event: 'diagnostic_book', lang, r: attribution().src })}>
+                {t.book} <Arrow direction="up" />
               </a>
               <span className="aif-meta">{t.bookNote}</span>
             </div>
@@ -254,7 +244,7 @@ const GrowPage: React.FC = () => {
                 className="aif-link"
                 onClick={() => {
                   setAnswers({});
-                  go('intro');
+                  go(QUESTIONS[0].key);
                 }}
               >
                 {t.restart}

@@ -1,8 +1,5 @@
 import type { RouteRecord } from 'vite-react-ssg';
 import Layout from './Layout';
-import HomePage from './pages/HomePage';
-import PostListPage from './pages/PostListPage';
-import PostDetailPage from './pages/PostDetailPage';
 import VirtualCoffeePage from './pages/VirtualCoffeePage';
 import WorkWithMePage from './pages/WorkWithMePage';
 import AboutPage from './pages/AboutPage';
@@ -17,7 +14,6 @@ import AiLibraryPage from './pages/ai/AiLibraryPage';
 import AiResourcePage, { RESOURCE_SHELL_KEY } from './pages/ai/AiResourcePage';
 import NotFoundPage from './pages/NotFoundPage';
 import { PostType } from './types';
-import { posts } from './data/mockData';
 import { SECTIONS } from './data/siteConfig';
 import { REPORTS, roomItems } from './data/reports';
 import { kitPath, publishedKits } from './data/kits';
@@ -35,22 +31,33 @@ import { localePath, type Lang } from './lib/i18n';
 
 type Child = NonNullable<RouteRecord['children']>[number];
 
+// The archive contains both languages and the full text of every article.
+// Keep it off /links and /geo. Only the home and writing routes need it.
+const homePage = async () => ({ Component: (await import('./pages/HomePage')).default });
+const postList = (type: PostType) => async () => {
+  const { default: PostListPage } = await import('./pages/PostListPage');
+  return { Component: () => <PostListPage type={type} /> };
+};
+
 /** The site's own pages, in English at the root or in Spanish under /es. */
 const sitePages = (lang: Lang): Child[] => {
   const p = (base: string) => localePath(base, lang).slice(1);
   return [
-    lang === 'en' ? { index: true, element: <HomePage /> } : { path: p('/'), element: <HomePage /> },
+    { ...(lang === 'en' ? { index: true as const } : { path: p('/') }), lazy: homePage, entry: 'pages/HomePage.tsx' },
 
     // Unpublished sections are left out of the tree entirely rather than
     // rendered and hidden, so they are never prerendered, never enter the
     // sitemap, and 404 rather than serving an empty list. See SECTIONS.
-    ...(SECTIONS.blog ? [{ path: p('/blog'), element: <PostListPage type={PostType.BLOG} /> }] : []),
-    ...(SECTIONS.research ? [{ path: p('/research'), element: <PostListPage type={PostType.RESEARCH} /> }] : []),
-    ...(SECTIONS.downloads ? [{ path: p('/leads'), element: <PostListPage type={PostType.LEAD_MAGNET} /> }] : []),
+    ...(SECTIONS.blog ? [{ path: p('/blog'), lazy: postList(PostType.BLOG) }] : []),
+    ...(SECTIONS.research ? [{ path: p('/research'), lazy: postList(PostType.RESEARCH) }] : []),
+    ...(SECTIONS.downloads ? [{ path: p('/leads'), lazy: postList(PostType.LEAD_MAGNET) }] : []),
     {
       path: p('/post/:slug'),
-      element: <PostDetailPage />,
-      getStaticPaths: () => posts.map((post) => localePath(`/post/${post.slug}`, lang)),
+      lazy: async () => ({ Component: (await import('./pages/PostDetailPage')).default }),
+      getStaticPaths: async () => {
+        const { posts } = await import('./data/mockData');
+        return posts.map(post => localePath(`/post/${post.slug}`, lang));
+      },
     },
     { path: p('/virtual-coffee'), element: <VirtualCoffeePage /> },
     { path: p('/work-w-me'), element: <WorkWithMePage /> },

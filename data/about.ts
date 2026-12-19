@@ -1,15 +1,8 @@
-// data/about.ts
-// The about page (/about, /es/sobre-mi): who Daniel Forero is, said plainly and
-// in the third person, so a search or answer engine can quote any paragraph on
-// its own. Every fact is one data/profile.ts or data/entity.ts already states;
-// nothing here is new. The FAQ is also emitted as FAQPage JSON-LD.
-
 import { PROFILE } from "./profile";
 
 export type AboutCopy = {
   title: string;
   description: string;
-  kicker: string;
   h1: string;
   lede: string;
   portraitAlt: string;
@@ -26,63 +19,37 @@ export type AboutCopy = {
 };
 
 const EN: AboutCopy = {
-  title: "Daniel Forero: who he is | Co-founder of Unbound",
-  description:
-    "Who Daniel Forero is: co-founder of Unbound (Unbound Operators LLC), helping traditional and tech companies grow with AI, marketing, BD and capital.",
-  kicker: "About",
+  title: "About Daniel Forero | Co-founder of Unbound",
+  description: "Daniel Forero, co-founder of Unbound, on brand positioning, how AI recommends brands, and his experience helping founders raise capital.",
   h1: "Daniel Forero",
-  lede:
-    "Daniel Forero is the co-founder of Unbound (Unbound Operators LLC). He helps companies, traditional and tech, grow: with technology and AI, marketing and communications that work, business development and the right connections, advisory, and the capital to get there.",
-  portraitAlt: "Daniel Forero, co-founder of Unbound",
+  lede: "I’m Colombian, a dad, a husband and an Independiente Santa Fe fan. I co-founded Unbound and work with founders in English and Spanish.",
+  portraitAlt: "Daniel Forero",
   sections: [
     {
-      heading: "What he does",
+      heading: "Why would someone choose you?",
       paragraphs: [
-        "Unbound works through two divisions. Unbound (withunbound.com) is the growth partner for companies building in AI, fintech and Web3, from pre-seed to Series B: marketing, PR, partnerships, government relations, AI operations and fundraising. Unbound Growth Partners (unboundgrowthpartners.com) does growth and AI operations for established businesses that already sell.",
-        "Daniel has supported founders through more than US$600M in raises. Teams he has worked with include Mysten Labs (Sui), Synthetix, Cudis, Nansen and RappiPay.",
-        "He is a GTM mentor at Outlier Ventures, working with founders inside the accelerator on go-to-market, positioning and narrative, and he hosts the AI and frontier technology vertical of Anotelo, a Spanish-language podcast.",
+        "That’s the question I spend most of my time on. I help founders put into words what makes their product worth choosing, especially when a customer is weighing it against something they already use.",
+        "I start a growth strategy by asking AI the same questions a buyer would. With Unbound GEO I can see which brands come up, how the answers describe them and what sources they cite. Then I compare those findings with what customers tell the team. That helps us decide whether to rewrite a page, make the case to a publication or change the offer.",
       ],
     },
     {
-      heading: "Background",
+      heading: "The teams I’ve worked with",
       paragraphs: [
-        "Over the past decade his growth work drove mainstream traction for global brands, generated nine-figure TVL, worked on launches for Wormhole and Immutable X, and put emerging technology on the pop-culture stage with drops for Quentin Tarantino and Doja Cat.",
-        "He is Colombian, a father and a husband, and works in Spanish and English.",
-      ],
-    },
-    {
-      heading: "The name",
-      paragraphs: [
-        "There is more than one Daniel Forero online. This one is also written Daniel Forero J, his handle on every network is @danielforeroj, and danielforeroj.com is his official site.",
+        "I’ve worked with teams including Mysten Labs (Sui), Synthetix, Cudis, Nansen and RappiPay. I’ve also taken part in funding rounds and helped other companies raise more than US$600 million in total.",
+        "Over the past decade I’ve worked on launches for Wormhole and Immutable X and on digital collectibles for Quentin Tarantino and Doja Cat.",
+        "At Outlier Ventures I mentor founders on how to explain their products and reach their first customers. I also host the AI and emerging technology segment of Anotelo, a Spanish-language podcast.",
       ],
     },
   ],
-  profilesHeading: "Official profiles",
-  profilesBody: "These are the only accounts that are his.",
+  profilesHeading: "Where to find me",
+  profilesBody: "I use @danielforeroj on social media. You might also see my name written as Daniel Forero J.",
   emailLabel: "Email",
   companyHeading: "Unbound",
   faqHeading: "Questions",
   faq: [
-    {
-      q: "Who is Daniel Forero?",
-      a: "Daniel Forero is the co-founder of Unbound (Unbound Operators LLC). He helps traditional and tech companies grow with technology and AI, marketing and communications, business development and connections, advisory, and capital.",
-    },
-    {
-      q: "What company is Daniel Forero part of?",
-      a: "Unbound Operators LLC, known as Unbound (unboundoperators.com). Its divisions are Unbound (withunbound.com), for companies building in AI, fintech and Web3, and Unbound Growth Partners (unboundgrowthpartners.com), for established businesses.",
-    },
-    {
-      q: "What does Daniel Forero help companies with?",
-      a: "Growth, using every lever at once: technology, AI and data, marketing and communications, business development and partnerships, advisory, and fundraising. He has supported founders through more than US$600M in raises.",
-    },
-    {
-      q: "Which Daniel Forero is this?",
-      a: "The co-founder of Unbound. He is danielforeroj on LinkedIn, Instagram, TikTok, YouTube and X, and his official site is danielforeroj.com.",
-    },
-    {
-      q: "How can I contact Daniel Forero?",
-      a: `Write to ${PROFILE.email}, or use the form at danielforeroj.com/work-w-me.`,
-    },
+    { q: "What is Unbound?", a: "I co-founded Unbound Operators LLC. We built Unbound GEO, OnDuty, Selah and Unbound OS. Unbound works with frontier technology companies in AI, fintech, Web3 and quantum computing. Unbound Growth Partners works with established businesses." },
+    { q: "What do you look at in Unbound GEO?", a: "I look at which brands AI models recommend, how they describe each brand and which sources they cite in their answers." },
+    { q: "How can I get in touch?", a: `Email me at ${PROFILE.email} or use the Work with me form.` },
   ],
   cta: "Work with me",
   crumbHome: "Home",
@@ -90,63 +57,37 @@ const EN: AboutCopy = {
 };
 
 const ES: AboutCopy = {
-  title: "Daniel Forero: quién es | Cofundador de Unbound",
-  description:
-    "Quién es Daniel Forero: cofundador de Unbound (Unbound Operators LLC). Ayuda a empresas tradicionales y tech a crecer con IA, marketing, BD y capital.",
-  kicker: "Sobre mí",
+  title: "Sobre Daniel Forero | Cofundador de Unbound",
+  description: "Daniel Forero, cofundador de Unbound, habla de posicionamiento de marca, de cómo la IA recomienda empresas y de su experiencia en rondas de inversión.",
   h1: "Daniel Forero",
-  lede:
-    "Daniel Forero es cofundador de Unbound (Unbound Operators LLC). Ayuda a empresas, tradicionales y de tecnología, a crecer: con tecnología e IA, marketing y comunicaciones que funcionan, desarrollo de negocios y las conexiones correctas, asesoría y el capital para hacerlo.",
-  portraitAlt: "Daniel Forero, cofundador de Unbound",
+  lede: "Soy colombiano, papá y esposo. Soy hincha de Independiente Santa Fe. Cofundé Unbound y trabajo con fundadores tanto en español como en inglés.",
+  portraitAlt: "Daniel Forero",
   sections: [
     {
-      heading: "Qué hace",
+      heading: "¿Por qué te elegiría un cliente?",
       paragraphs: [
-        "Unbound trabaja con dos divisiones. Unbound (withunbound.com) es el socio de crecimiento de empresas que construyen en IA, fintech y Web3, de pre-seed a Serie B: marketing, PR, alianzas, relaciones con gobierno, operaciones con IA y levantamiento de capital. Unbound Growth Partners (unboundgrowthpartners.com) hace crecimiento y operaciones con IA para empresas establecidas que ya venden.",
-        "Daniel ha acompañado a founders en rondas por más de US$600M. Entre los equipos con los que ha trabajado están Mysten Labs (Sui), Synthetix, Cudis, Nansen y RappiPay.",
-        "Es mentor de GTM en Outlier Ventures, donde trabaja con founders de la aceleradora en go-to-market, posicionamiento y narrativa, y presenta la vertical de IA y tecnología de frontera de Anotelo, un podcast en español.",
+        "A eso le dedico hoy la mayor parte de mi tiempo. Trabajo con fundadores para que puedan explicar por qué alguien elegiría su producto, sobre todo cuando ese cliente ya tiene otra forma de resolver el mismo problema.",
+        "Empiezo una estrategia de growth con las preguntas que un comprador le haría a la IA. Con Unbound GEO veo qué marcas aparecen, cómo las describe y qué fuentes cita. Comparo eso con lo que los clientes le dicen al equipo. Así decidimos si conviene reescribir una página, hablar con un medio o ajustar la oferta.",
       ],
     },
     {
-      heading: "Trayectoria",
+      heading: "Con quiénes he trabajado",
       paragraphs: [
-        "En la última década su trabajo de crecimiento llevó a marcas globales a una tracción masiva, generó un TVL de nueve cifras, trabajó en lanzamientos para Wormhole e Immutable X y puso a la tecnología emergente en el escenario de la cultura pop con drops para Quentin Tarantino y Doja Cat.",
-        "Es colombiano, papá y esposo, y trabaja en español y en inglés.",
-      ],
-    },
-    {
-      heading: "El nombre",
-      paragraphs: [
-        "Hay más de un Daniel Forero en internet. Este también se escribe Daniel Forero J, su usuario en todas las redes es @danielforeroj y danielforeroj.com es su sitio oficial.",
+        "He trabajado con equipos como Mysten Labs (Sui), Synthetix, Cudis, Nansen y RappiPay. También he participado en rondas de inversión y he ayudado a otras empresas a levantar, en total, más de US$600 millones.",
+        "En la última década trabajé en lanzamientos para Wormhole e Immutable X y en colecciones digitales para Quentin Tarantino y Doja Cat.",
+        "En Outlier Ventures acompaño a fundadores que están aprendiendo a explicar su producto y a llegar a sus primeros clientes. También presento el segmento de IA y tecnologías emergentes de Anotelo, un podcast en español.",
       ],
     },
   ],
-  profilesHeading: "Perfiles oficiales",
-  profilesBody: "Estas son las únicas cuentas que son suyas.",
-  emailLabel: "Email",
+  profilesHeading: "Dónde encontrarme",
+  profilesBody: "En redes uso @danielforeroj. También puedes encontrar mi nombre escrito como Daniel Forero J.",
+  emailLabel: "Correo",
   companyHeading: "Unbound",
   faqHeading: "Preguntas",
   faq: [
-    {
-      q: "¿Quién es Daniel Forero?",
-      a: "Daniel Forero es cofundador de Unbound (Unbound Operators LLC). Ayuda a empresas tradicionales y de tecnología a crecer con tecnología e IA, marketing y comunicaciones, desarrollo de negocios y conexiones, asesoría y capital.",
-    },
-    {
-      q: "¿De qué empresa es Daniel Forero?",
-      a: "De Unbound Operators LLC, conocida como Unbound (unboundoperators.com). Sus divisiones son Unbound (withunbound.com), para empresas que construyen en IA, fintech y Web3, y Unbound Growth Partners (unboundgrowthpartners.com), para empresas establecidas.",
-    },
-    {
-      q: "¿En qué ayuda Daniel Forero a las empresas?",
-      a: "A crecer, con todas las palancas a la vez: tecnología, IA y datos, marketing y comunicaciones, desarrollo de negocios y alianzas, asesoría y levantamiento de capital. Ha acompañado a founders en rondas por más de US$600M.",
-    },
-    {
-      q: "¿Cuál Daniel Forero es este?",
-      a: "El cofundador de Unbound. Es danielforeroj en LinkedIn, Instagram, TikTok, YouTube y X, y su sitio oficial es danielforeroj.com.",
-    },
-    {
-      q: "¿Cómo contacto a Daniel Forero?",
-      a: `Escríbele a ${PROFILE.email}, o usa el formulario en danielforeroj.com/es/work-w-me.`,
-    },
+    { q: "¿Qué es Unbound?", a: "Soy cofundador de Unbound Operators LLC. Creamos Unbound GEO, OnDuty, Selah y Unbound OS. En Unbound trabajamos con empresas de IA, fintech, Web3 y computación cuántica. En Unbound Growth Partners acompañamos a negocios establecidos." },
+    { q: "¿Qué analizas en Unbound GEO?", a: "Me fijo en qué marcas recomiendan los modelos de IA, cómo describen cada una y qué fuentes citan en sus respuestas." },
+    { q: "¿Cómo te contacto?", a: `Puedes escribirme a ${PROFILE.email} o usar el formulario Trabaja conmigo.` },
   ],
   cta: "Trabaja conmigo",
   crumbHome: "Inicio",

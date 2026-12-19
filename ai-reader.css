@@ -149,7 +149,7 @@
 .air-md pre {
   overflow-x: auto;
   padding: 14px 16px;
-  background: rgba(0, 0, 0, 0.32);
+  background: var(--surface-strong);
   border: 1px solid var(--line);
   font-size: 13px;
   line-height: 1.55;
@@ -366,7 +366,7 @@ hr.air-divider {
   background: var(--surface);
 }
 
-.air-callout--positive { --air-tone: #9fb58a; }
+.air-callout--positive { --air-tone: var(--green); }
 .air-callout--warning { --air-tone: var(--signal); background: rgba(177, 58, 88, 0.08); }
 .air-callout--accent { --air-tone: var(--gold); background: rgba(201, 161, 91, 0.06); }
 
@@ -705,7 +705,7 @@ hr.air-divider {
   padding: 20px 20px 18px;
   border: 1px solid rgba(201, 161, 91, 0.45);
   border-top: 2px solid var(--gold);
-  background: linear-gradient(180deg, rgba(90, 24, 40, 0.42), rgba(90, 24, 40, 0.16));
+  background: var(--surface-strong);
   font-size: 18px;
   color: var(--ivory);
 }

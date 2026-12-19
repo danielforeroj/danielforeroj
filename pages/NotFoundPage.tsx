@@ -8,7 +8,6 @@ import Seo from '../lib/SeoHead';
 type NotFoundPageProps = {
   /** Full <title>. Defaults to the site-wide not-found title. */
   title?: string;
-  kicker?: string;
   heading?: string;
   body?: string;
   /** Route this stands in for. Drives canonical; the page is noindex either way. */
@@ -37,7 +36,6 @@ const NotFoundPage: React.FC<NotFoundPageProps> = (props) => {
   const { pathname } = useLocation();
   const {
     title = `${t.title} | ${SITE.name}`,
-    kicker = t.kicker,
     heading = t.heading,
     body = t.body,
     path = pathname.endsWith('/404') ? pathname : localePath('/404', lang),
@@ -47,7 +45,6 @@ const NotFoundPage: React.FC<NotFoundPageProps> = (props) => {
     <div className="page">
       <Seo title={title} description={body} path={path} noIndex />
       <header className="page-header">
-        <p className="section-kicker">{kicker}</p>
         <h1 className="page-title">{heading}</h1>
         <p className="article-excerpt">{body}</p>
       </header>

@@ -1,127 +1,166 @@
 import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Arrow, Engines } from '../components/Artwork';
+import { ClientGallery } from '../components/ClientGallery';
+import { BuyerEvidence, ClinicProof, GeoDemo, GeoQuestions } from '../components/GeoStory';
+import { PortraitStage } from '../components/PortraitStage';
+import { DFY, DIY, GEO_COPY, OFFER_END, geoDestination, geoScanUrl, monthlyPrice } from '../data/geo';
+import { attribution, pushEvent } from '../lib/ai/context';
+import { basePath, localePath, LOCALE, useLang, useLinkLocation } from '../lib/i18n';
 import Seo from '../lib/SeoHead';
-import { SITE } from '../data/siteConfig';
-import { localePath, useLang, useUi } from '../lib/i18n';
-import { attribution } from '../lib/ai/context';
-import { geoScanUrl, sendLead } from '../lib/lead';
-import { LeadFields, validateFields, type LeadField } from '../components/LeadFields';
+import { entryQuery, outgoingR } from '../lib/social';
 
-// The free GEO scan: the entry point for the marketing, brand and comms pieces
-// (pillar P3). /geo in Spanish, /en/geo in English. The scan itself runs on
-// unboundgeo.com, which cannot be embedded with attribution and does not read
-// ?r=, so this page records the lead first and then sends the visitor to the
-// scan with the attribution as utm_*.
+// Never bake a time-limited discount into a static page indefinitely.
+function useOfferClock() {
+  const [time, setTime] = React.useState(Infinity);
+  React.useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const update = () => {
+      clearTimeout(timer);
+      const now = Date.now();
+      setTime(now);
+      if (now < OFFER_END) timer = setTimeout(update, Math.min(OFFER_END - now, 2_147_483_647));
+    };
+    update();
+    window.addEventListener('pageshow', update);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pageshow', update);
+    };
+  }, []);
+  return time;
+}
 
 const GeoPage: React.FC = () => {
   const lang = useLang();
-  const t = useUi().geo;
-  const l = useUi().lead;
-  const [values, setValues] = React.useState<Record<string, string>>({});
-  const [errors, setErrors] = React.useState<Record<string, string | undefined>>({});
-  const [formError, setFormError] = React.useState('');
-  const [hp, setHp] = React.useState('');
-  const [busy, setBusy] = React.useState(false);
-  const [sent, setSent] = React.useState('');
-
+  const { pathname, search, hash, hydrated } = useLinkLocation();
+  const navigate = useNavigate();
+  const mode = hash === '#dfy' ? 'dfy' : 'diy';
+  const bio = basePath(pathname) === '/links';
+  const es = lang === 'es';
+  const t = GEO_COPY[lang];
+  const scan = geoScanUrl(search, bio);
+  const time = useOfferClock();
+  const r = outgoingR(search);
   React.useEffect(() => {
-    attribution();
-  }, []);
-
-  const fields: LeadField[] = [
-    { key: 'name', label: l.name, required: true, autoComplete: 'name' },
-    { key: 'email', label: l.email, type: 'email', required: true, autoComplete: 'email' },
-    { key: 'company', label: l.company, required: true, autoComplete: 'organization' },
-    { key: 'website', label: l.website, type: 'url', autoComplete: 'url', placeholder: lang === 'es' ? 'empresa.com' : 'company.com' },
-  ];
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const errs = validateFields(fields, values, l);
-    setErrors(errs);
-    setFormError('');
-    if (Object.keys(errs).length) {
-      document.getElementById(`geo-${Object.keys(errs)[0]}`)?.focus();
-      return;
+    if (bio && hydrated) {
+      // Capture the entry before a visitor follows an internal link to a form.
+      attribution();
+      pushEvent({ event: 'links_view', lang, r });
     }
-    setBusy(true);
-    const target = geoScanUrl(attribution().src);
-    const r = await sendLead({
-      page: 'geo',
-      path: localePath('/geo', lang),
-      lang,
-      name: values.name ?? '',
-      email: values.email ?? '',
-      company: values.company,
-      website: values.website,
-      lines: ['Pidió el escaneo GEO gratis y salió hacia:', target],
-      hp,
-    });
-    setBusy(false);
-    if (!r.ok) {
-      setFormError(r.status === 429 ? l.errorRateLimit : l.errorGeneric);
-      return;
-    }
-    setSent(target);
-    window.setTimeout(() => window.location.assign(target), 900);
-  };
+  }, [bio, lang, r, hydrated, search]);
+
+  function track(entry: string) {
+    if (bio) pushEvent({ event: 'links_click', entry, r, lang });
+  }
+  function selectMode(next: 'diy' | 'dfy') {
+    track(next);
+    // Commit the hash in the radio's change event so its checked state never flashes back.
+    navigate({ search, hash: '#' + next }, { replace: true, flushSync: true });
+  }
+  function priceLabel(price: number) {
+    return 'US$' + price.toLocaleString(LOCALE[lang]);
+  }
+  function row(plan: typeof DIY[number] | typeof DFY[number]) {
+    const diy = 'questions' in plan;
+    const price = monthlyPrice(plan, time);
+    return (
+      <li key={plan.id} className="rate">
+        <div className="rate__scope">
+          <h3>{plan.name}</h3>
+          <p>{diy ? <>{plan.questions} {plan.custom ? t.custom : t.catalog} <span className="rate__rivals">{plan.rivals} {t.rivals}</span></> : t[plan.id]}</p>
+        </div>
+        <div className="rate__price">
+          <strong>{priceLabel(price)}</strong>{t.month}
+          {price < plan.price && <small>{t.then}<br />{priceLabel(plan.price)}{t.month}</small>}
+        </div>
+        <a className="action" data-plan={plan.id} onClick={() => track(plan.id)}
+          href={geoDestination(plan, lang, search, bio, time)}>
+          {diy ? t.choose + ' ' + plan.name : t.book}<Arrow direction="up" />
+        </a>
+      </li>
+    );
+  }
 
   return (
-    <section className="aif">
-      <Seo title={`${t.seoTitle} | ${SITE.name}`} description={t.description} path={localePath('/geo', lang)} />
-      <div className="aif-panel">
-        <div className="aif-step">
-          <p className="aif-kicker">{t.kicker}</p>
-          <h1 className="aif-title">{t.introTitle}</h1>
-          <p className="aif-body">{t.introBody}</p>
-          <ul className="aif-points">
-            {t.points.map((pt) => (
-              <li key={pt}>{pt}</li>
-            ))}
-          </ul>
-
-          <hr className="aif-sep" />
-
-          {sent ? (
-            <div role="status">
-              <h2 className="aif-title">{t.sentTitle}</h2>
-              <p className="aif-meta">
-                <a className="aif-link" href={sent}>
-                  {t.manual} →
-                </a>
-              </p>
+    <>
+      <Seo title={t.title} description={t.description} path={localePath(bio ? '/links' : '/geo', lang)} noIndex={bio} />
+      <section className="hero hero--geo">
+        <div className="frame hero__inner">
+          <PortraitStage />
+          <div className="hero__copy">
+            <h1>{t.heading} <span>{t.accent}</span></h1>
+            <p className="hero__body">{t.description}</p>
+            <div className="plan-links">
+              <a className="action" href={'#' + mode} onClick={() => track(mode)}>
+                <span>{es ? 'Ver planes' : 'See plans'}<small>{t.from} {priceLabel(mode === 'diy' ? DIY[0].price : DFY[0].price)}{t.month}</small></span>
+                <Arrow direction="down" />
+              </a>
+              <a className="text-link" href={scan} onClick={() => track('scan')}>
+                {es ? 'Escaneo gratis' : 'Free scan'} <Arrow direction="up" />
+              </a>
             </div>
-          ) : (
-            <form noValidate onSubmit={submit} className="aif-step">
-              <h2 className="aif-title aif-title--body">{t.formTitle}</h2>
-              <p className="aif-meta">{t.formBody}</p>
-              <LeadFields
-                idPrefix="geo"
-                fields={fields}
-                values={values}
-                errors={errors}
-                optionalLabel={l.optional}
-                onChange={(k, v) => {
-                  setValues((s) => ({ ...s, [k]: v }));
-                  if (errors[k]) setErrors((x) => ({ ...x, [k]: undefined }));
-                }}
-                hp={hp}
-                onHp={setHp}
-              />
-              {formError ? (
-                <p className="aif-error" role="alert">
-                  {formError}
-                </p>
-              ) : null}
-              <div className="aif-actions">
-                <button type="submit" className="aif-btn" disabled={busy}>
-                  {t.submit}
-                </button>
-              </div>
-            </form>
-          )}
+            <Engines />
+          </div>
         </div>
+      </section>
+      <ClientGallery />
+      <ClinicProof scan={scan} onScan={() => track('scan')} />
+      <GeoDemo />
+      <BuyerEvidence />
+      <section className="frame plans" aria-label={es ? 'Planes de Unbound GEO' : 'Unbound GEO plans'}>
+        <div className="plan-switch" role="radiogroup" aria-label={es ? 'Quién hace el trabajo' : 'Who does the work'}>
+          {(['diy', 'dfy'] as const).map(id => (
+            <label key={id}>
+              <input type="radio" name="geo-mode" id={id} value={id} checked={mode === id}
+                aria-controls={'pricing-' + id} onChange={() => selectMode(id)} />
+              <span>{id === 'diy' ? t.compare : t.delegate} <b>{id.toUpperCase()}</b></span>
+            </label>
+          ))}
+        </div>
+        <div className="pricing" id="pricing-diy" hidden={mode !== 'diy'}>
+          <div className="pricing__intro">
+            <h2>{t.diy}</h2>
+            <p>{t.diyBody}</p>
+            <p className="pricing__coverage">{t.coverage}</p>
+          </div>
+          <div>
+            <ul>{DIY.map(row)}</ul>
+            {time < OFFER_END && <p className="pricing__terms">Growth &amp; Scale · {t.deal}</p>}
+          </div>
+        </div>
+        <div className="pricing" id="pricing-dfy" hidden={mode !== 'dfy'}>
+          <div className="pricing__intro">
+            <h2>{t.dfy}</h2>
+            <p>{t.dfyBody}</p>
+            <div className="host"><img src="/daniel-forero.jpg" alt="" width="60" height="60" loading="lazy" /><p>{t.call}</p></div>
+          </div>
+          <ul>{DFY.map(row)}</ul>
+        </div>
+      </section>
+      <GeoQuestions query={entryQuery(search, bio ? 'lead' : 'home')} />
+      <section className="frame geo-book">
+        <div>
+          <h2>{es ? 'Revisemos tu marca juntos.' : 'Let’s look at your brand together.'}</h2>
+          <p>{es
+            ? 'Soy Daniel Forero, cofundador de Unbound. Si quieres delegar la ejecución, elige un espacio en mi calendario y trae el nombre de un competidor que suelan recomendar en tu lugar.'
+            : 'I’m Daniel Forero, co-founder of Unbound. If you want our team to handle the work, pick a time on my calendar and bring the name of a competitor people often recommend instead.'}</p>
+        </div>
+        <div className="intro__actions">
+          <a className="action" href="#diy" onClick={() => track('diy')}>{es ? 'Ver planes DIY' : 'See DIY plans'} <Arrow direction="up" /></a>
+          <a className="action action--dark" href={geoDestination(DFY[0], lang, search, bio, time)}
+            onClick={() => track('managed')}>{t.book} <Arrow direction="up" /></a>
+        </div>
+      </section>
+      <div className="frame geo-extras">
+        <a className="text-link" href={scan} onClick={() => track('scan')}>
+          {t.scan} <Arrow direction="up" />
+        </a>
+        <Link className="text-link" to={localePath('/kit', lang) + entryQuery(search, 'kits')} onClick={() => track('kits')}>
+          {t.resources} <Arrow />
+        </Link>
       </div>
-    </section>
+    </>
   );
 };
 

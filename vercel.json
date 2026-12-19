@@ -37,6 +37,16 @@
   ],
   "redirects": [
     {
+      "source": "/instagram",
+      "destination": "/links?r=ig-bio&utm_source=instagram&utm_medium=social&utm_campaign=daniel_geo&utm_content=profile",
+      "permanent": false
+    },
+    {
+      "source": "/tiktok",
+      "destination": "/links?r=tk-bio&utm_source=tiktok&utm_medium=social&utm_campaign=daniel_geo&utm_content=profile",
+      "permanent": false
+    },
+    {
       "source": "/grow",
       "destination": "/en/grow",
       "permanent": true

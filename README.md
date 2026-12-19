@@ -27,8 +27,8 @@ and the logic lives in `lib/i18n.ts`.
 | AI library | `/en/ai/recursos` | `/ai/recursos` |
 | AI resource | `/en/ai/recursos/:key` | `/ai/recursos/:key` |
 | Growth diagnostic | `/en/grow` | `/crecer` |
-| Free GEO scan | `/en/geo` | `/geo` |
-| Bio link hub (noindex) | `/en/links` | `/links` |
+| Unbound GEO plans | `/en/geo` | `/geo` |
+| GEO landing for social profiles (noindex) | `/en/links` | `/links` |
 | Gated report (noindex) | `/d/:slug` | `/es/d/:slug` |
 | Video kit (noindex) | `/en/kit/:slug` | `/kit/:slug` |
 | Kit list (noindex) | `/en/kit` | `/kit` |
@@ -67,24 +67,54 @@ the attribution parameter (`?r=ig`, `?r=tk`, `?r=ig-<piece id>`...), read by
 | Pillar | Page | What it records |
 | --- | --- | --- |
 | P2 tech, AI, data | `/ai` | the AI guide funnel, `/api/ai/*` (unchanged) |
-| P3 marketing, brand, comms | `/geo` | the lead, then sends the visitor to the free scan at unboundgeo.com/intro |
+| P3 marketing, brand, comms | `/geo` | a direct link to checkout or to Daniel’s own calendar |
 | P1 + P4 growth, sales, partnerships | `/crecer` | six answers, the lead, and the three-point readout it showed |
 | P5 founders, and the English feeds | `/work-w-me` | the lead, stage and message |
 
-`/links` is the Instagram and TikTok bio link (2026-10-05): the four entries above
-plus the intro-call booking link. The bio URL is `/links?r=ig` (or `?r=tk`); the page
-hands each entry `r=<r>-bio` (`ig-bio`), so a bio lead is told apart from a caption
-lead (`ig-<piece>`), and pushes `links_click` to the dataLayer. The weekly capacity
-line renders only when `CAPACITY.weeklySpots` in `data/siteConfig.ts` is a real number.
+The home page links the six growth examples in `data/growth.ts` to Unbound's
+product and service catalog in `data/unbound.ts`. Refresh the six verticals
+and client logos against unboundhq.io. With Unbound publishes individual
+service pages in English. Growth Partners publishes subservices on the
+localized family pages. The clinic figures and three original product
+screens in `public/geo` come from Unbound GEO's /named campaign. The Linear
+example and the external cases in GeoStory are separate from Unbound clients.
 
-`/geo`, `/crecer` and `/work-w-me` post to unboundoperators.app `/api/contact`
+The free scan at `/intro#scan` opens the Unbound GEO scan dialog directly.
+Use `https://danielforeroj.com/instagram` or `https://danielforeroj.com/tiktok`
+for the respective bio. Vercel redirects to `/links` with `r=ig-bio` or
+`r=tk-bio`, the full platform name as `utm_source`, `utm_medium=social`,
+`utm_campaign=daniel_geo` and `utm_content=profile`. The Spanish page offers a
+language switch that retains these tags. The social landing and `/geo` share one plan
+catalog in `data/geo.ts`. DIY goes straight to the selected Unbound GEO checkout.
+Growth and Scale use the founder offer for twelve months on purchases before
+2027-01-01 00:00 Eastern. Both managed options open Daniel’s individual GEO
+strategy call in Unbound App. The six-question diagnostic remains at `/crecer`
+and `/en/grow` for existing links.
+
+On `/links`, `links_view` and `links_click` go to dataLayer. Map these events
+in GTM for analytics. Check free reports and purchases at
+`https://unboundgeo.com/admin/conversions` and booking attribution on Daniel’s
+Unbound App calendar link activity. GEO normally retains the first tagged visit
+for 30 days. Site forms also send page and UTM data to the App inbound inbox. Outbound links pass campaign tags and include the plan ID
+in `utm_content`. Without an incoming `utm_source`, the source comes from
+`r` or `src`, with `danielforeroj` as a fallback.
+
+For local QA, use `npm run dev:mock` to exercise the forms without sending
+a lead. Run `npx playwright install chromium` once, then `npm run build` and
+`npm run check:funnel` for bilingual browser tests against the production
+build with outbound requests intercepted. Use `npm run check:motion` to verify
+the live canvas, pointer and touch response, brand gallery and reduced motion.
+The nebula is drawn behind the portrait by `lib/nebula.ts`. Only link previews
+use a still frame.
+To refresh the social cards,
+run `npm run og` against the current build and rebuild before deploying.
+
+`/crecer` and `/work-w-me` post to unboundoperators.app `/api/contact`
 with `site: "danielforeroj"` (`lib/lead.ts`). The AI guide's `/api/ai/identify`
 cannot take them: it validates answers against the guide's own questionnaire and
-emails a library access code. `/api/contact` stores the submission, creates or
-reuses the contact and the lead relation (source `danielforeroj`), pings Telegram
-and emails the site's recipients. It has no attribution field, so the page, `r`,
-language, utm and referrer travel as a tagged header at the top of the message:
-`[danielforeroj.com/crecer] diagnostico de crecimiento`, then `r: ig-123`.
+emails a library access code. `/api/contact` stores the submission for human
+triage with the absolute page URL and structured UTM fields. The message header
+also carries the page, `r`, language, campaign and referrer for notifications.
 
 What handles what:
 

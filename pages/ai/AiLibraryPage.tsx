@@ -50,7 +50,7 @@ const AiLibraryPage: React.FC = () => {
       <Seo title={`${copy.libraryKicker} | ${SITE.name}`} description={copy.loginBody} path={localePath('/ai/recursos', lang)} noIndex />
 
       <div className="aif-bar aif-bar--page">
-        <span className="aif-kicker">{copy.libraryKicker}</span>
+        <span className="aif-meta">{copy.libraryKicker}</span>
         <span className="aif-bar__end">
           <Link
             to={altHref(location.pathname, location.search, location.hash)}

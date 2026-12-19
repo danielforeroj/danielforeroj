@@ -1,19 +1,13 @@
 // Lead capture for the entry pages that are not the AI guide: /crecer (growth
-// diagnostic), /geo (free GEO scan) and /work-w-me (founders).
+// diagnostic), report and kit gates, and /work-w-me (founders).
 //
 // Why not /api/ai/identify: that endpoint validates the answers against the AI
 // guide's own questionnaire (an unknown key is rejected), requires a business
 // link and consent, and emails an access code for the resource library. None of
-// that fits a lead that answered different questions or wants a GEO scan.
+// that fits a lead that answered different questions.
 //
-// So these pages post to the same backend's multi-site contact endpoint,
-// unboundoperators.app/api/contact, with site "danielforeroj". It is the one
-// that already lands site forms in the CRM: it stores the full submission
-// (inbound_submissions), creates or reuses the contact and the lead relation
-// (source_site danielforeroj, deduped by email), pings Telegram and emails the
-// site's recipients. That endpoint has no field for attribution or for which
-// page sent the lead, so both travel as a tagged header at the top of
-// `message`, which the relation page shows under "What they sent":
+// Unbound App stores the submission for triage with a canonical page URL and
+// structured UTM fields. Keep the readable header for notifications too.
 //
 //   [danielforeroj.com/crecer] diagnostico de crecimiento
 //   r: ig-123
@@ -29,30 +23,29 @@
 
 import { attribution, pushEvent } from './ai/context';
 import type { Lang } from './i18n';
+import { SITE } from '../data/siteConfig';
 
 const ENDPOINT = 'https://unboundoperators.app/api/contact';
 
 /** Daniel's intro call, the same booking page /virtual-coffee embeds. */
-export const BOOKING_URL = 'https://unboundoperators.app/book/danielforeroj/intro-call';
+const BOOKING_URL = 'https://unboundoperators.app/book/danielforeroj/intro-call';
 
-/**
- * The free GEO scan: unboundgeo.com/intro is the page whose only action is the
- * scan dialog. unboundgeo.com does not read ?r=, so the attribution goes along
- * as utm_* (utm_content carries our r) for its analytics, and the lead itself
- * is recorded here before the visitor leaves.
- */
-export function geoScanUrl(src: string): string {
-  const q = new URLSearchParams({ utm_source: 'danielforeroj', utm_medium: 'referral', utm_campaign: 'geo-scan' });
-  if (src) q.set('utm_content', src);
-  return `https://unboundgeo.com/intro?${q.toString()}`;
+export function introBookingUrl(placement: 'diagnostic' | 'work' | 'kit') {
+  const { src, utm } = attribution();
+  const url = new URL(BOOKING_URL);
+  url.searchParams.set('utm_source', utm.source || 'danielforeroj');
+  url.searchParams.set('utm_medium', utm.medium || placement);
+  if (utm.campaign) url.searchParams.set('utm_campaign', utm.campaign);
+  url.searchParams.set('utm_content', utm.content ? utm.content + '-df-' + placement : src || 'direct');
+  if (utm.term) url.searchParams.set('utm_term', utm.term);
+  return url.href;
 }
 
 /** Which entry page sent the lead. Also the tag at the top of the message. */
-export type LeadPage = 'crecer' | 'geo' | 'work' | 'report' | 'kit';
+export type LeadPage = 'crecer' | 'work' | 'report' | 'kit';
 
 const TAG: Record<LeadPage, string> = {
   crecer: 'diagnostico de crecimiento',
-  geo: 'escaneo GEO gratis',
   work: 'work with me',
   // The email gate of a report at /d/<slug> (pages/ReportPage.tsx).
   report: 'report gate',
@@ -103,6 +96,8 @@ export function leadMessage(p: Pick<LeadInput, 'page' | 'path' | 'lang' | 'lines
 export async function sendLead(p: LeadInput): Promise<LeadResult> {
   const body = {
     site: 'danielforeroj',
+    page: SITE.url + p.path,
+    utm: attribution().utm,
     name: p.name.trim(),
     email: p.email.trim(),
     company: p.company?.trim() || undefined,
@@ -123,7 +118,7 @@ export async function sendLead(p: LeadInput): Promise<LeadResult> {
       body: JSON.stringify(body),
     });
     if (!res.ok) return { ok: false, status: res.status };
-    pushEvent({ event: 'lead_submit', page: p.page, lang: p.lang });
+    pushEvent({ event: 'lead_submit', page: p.page, lang: p.lang, r: attribution().src });
     return { ok: true };
   } catch {
     return { ok: false, status: 0 };

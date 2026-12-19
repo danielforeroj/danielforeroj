@@ -1,5 +1,5 @@
 import { Post, PostCopy } from "../types";
-import { SITE, SITE_DESCRIPTION } from "../data/siteConfig";
+import { shareImage, SITE, SITE_DESCRIPTION } from "../data/siteConfig";
 import { PROFILES } from "../data/profile";
 import { ALTERNATE_NAMES, COMPANY, DESCRIPTOR, KNOWS_ABOUT, PORTRAIT_URL, SAME_AS } from "../data/entity";
 import { LOCALE, localePath, type Lang } from "./i18n";
@@ -66,7 +66,7 @@ export const buildBlogPostingJsonLd = (post: Post, lang: Lang = "en", section = 
   dateModified: post.date,
   mainEntityOfPage: urlForPost(post, lang),
   url: urlForPost(post, lang),
-  image: SITE.defaultOgImage,
+  image: shareImage(lang),
   author: personRef(),
   publisher: personRef(),
   keywords: copy.tags ?? [],

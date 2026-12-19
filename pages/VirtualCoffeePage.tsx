@@ -41,7 +41,6 @@ const VirtualCoffeePage: React.FC = () => {
         noIndex
       />
       <header className="page-header">
-        <p className="section-kicker">{t.kicker}</p>
         <h1 className="page-title">{t.title}</h1>
         <p className="article-excerpt">
           {t.standfirst}

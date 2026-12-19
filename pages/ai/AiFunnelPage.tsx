@@ -285,7 +285,6 @@ const AiFunnelPage: React.FC = () => {
       <section className="aif" aria-busy={!loadError}>
         <Seo title={`${copy.seoTitle} | ${SITE.name}`} description={copy.seoBody} path={localePath('/ai', lang)} />
         <div className="aif-panel">
-          <p className="aif-kicker">danielforeroj / ai</p>
           {/* The first paint and what a crawler reads: the flow itself only
               exists once GET /api/ai/funnel answers. */}
           <h1 className="aif-title">{copy.seoTitle}</h1>
@@ -348,7 +347,6 @@ const AiFunnelPage: React.FC = () => {
       <div className="aif-panel" ref={panelRef} tabIndex={-1} key={current.key}>
         {current.kind === 'screen' ? (
           <div className="aif-step">
-            {current.key === config.screens.list[0]?.key ? <p className="aif-kicker">danielforeroj / ai</p> : null}
             {current.screen.title ? <h1 className="aif-title">{pick(current.screen.title, lang)}</h1> : null}
             <p className={current.screen.title ? 'aif-body' : 'aif-title aif-title--body'}>{pick(current.screen.body, lang)}</p>
             {current.screen.points?.length ? (

@@ -17,8 +17,8 @@ export const DESCRIPTOR = SITE_DESCRIPTION;
 
 /** The homepage <title>: the name first, then the descriptor, 60 characters or fewer. */
 export const HOME_TITLE = {
-  en: "Daniel Forero | Co-founder of Unbound: growth, AI, capital",
-  es: "Daniel Forero | Cofundador de Unbound: crecer, IA, capital",
+  en: "Daniel Forero | Growth strategy, positioning and GEO",
+  es: "Daniel Forero | Growth, posicionamiento y GEO",
 } as const;
 
 /** How people actually write the name. */
@@ -63,6 +63,7 @@ export const COMPANY = {
   legalName: "Unbound Operators LLC",
   alternateName: "Unbound",
   url: "https://unboundoperators.com/",
+  sameAs: "https://unboundhq.io/",
   department: [
     {
       "@type": "Organization",
@@ -81,6 +82,10 @@ export const COMPANY = {
 /** What he works on, as Person.knowsAbout. The descriptor's areas plus the sectors on the homepage. */
 export const KNOWS_ABOUT = {
   en: [
+    "Growth strategy",
+    "Brand positioning",
+    "Brand messaging",
+    "Generative engine optimization (GEO)",
     "Business growth",
     "Artificial intelligence",
     "Data",
@@ -94,6 +99,10 @@ export const KNOWS_ABOUT = {
     "Fintech",
   ],
   es: [
+    "Estrategia de crecimiento",
+    "Posicionamiento de marca",
+    "Estrategia de comunicación",
+    "Optimización para motores generativos (GEO)",
     "Crecimiento empresarial",
     "Inteligencia artificial",
     "Datos",

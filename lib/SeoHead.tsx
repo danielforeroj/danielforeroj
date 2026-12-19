@@ -1,6 +1,6 @@
 import React from 'react';
 import { Head } from 'vite-react-ssg';
-import { SITE } from '../data/siteConfig';
+import { shareImage, SITE } from '../data/siteConfig';
 import { LANGS, LOCALE, OG_LOCALE, basePath, langOfPath, localePath, nativeLang } from './i18n';
 
 type JsonLd = Record<string, unknown>;
@@ -48,13 +48,13 @@ export const Seo: React.FC<SeoProps> = ({
   // sitemap entry byte-for-byte. Both now emit the trailing-slash form, which is
   // also what the origin serves.
   const url = `${SITE.url}${path}`;
-  const image = ogImage ?? SITE.defaultOgImage;
 
   // Every page exists in both languages, so every page names both, plus the
   // unprefixed URL as x-default: it is the one that existed first. The pair is
   // reciprocal because both pages compute it from the same base path.
   const lang = langOfPath(path);
   const base = basePath(path);
+  const image = ogImage ?? shareImage(lang, base === '/links' || base === '/geo');
   const alternates = LANGS.map((l) => ({ hreflang: LOCALE[l].slice(0, 2), href: `${SITE.url}${localePath(base, l)}` }));
   const xDefault = `${SITE.url}${localePath(base, nativeLang(base))}`;
 

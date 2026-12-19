@@ -22,8 +22,7 @@ export default defineConfig({
     // shape Vercel's cleanUrls maps back to the extensionless URL.
     dirStyle: 'flat',
     formatting: 'none',
-    // Critical-CSS inlining is unnecessary here (styles come from the Tailwind
-    // CDN plus two small stylesheets) and it rewrites the head we just built.
+    // Critical-CSS inlining rewrites the head we just built.
     beastiesOptions: false,
   },
 });

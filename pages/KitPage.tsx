@@ -2,9 +2,10 @@ import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Seo from '../lib/SeoHead';
 import { SITE } from '../data/siteConfig';
-import { localePath, useLang, useUi, type Lang } from '../lib/i18n';
+import { localePath, useLang, useLinkLocation, useUi, type Lang } from '../lib/i18n';
 import { attribution, pushEvent, readStore, writeStore } from '../lib/ai/context';
-import { BOOKING_URL, sendLead } from '../lib/lead';
+import { entryQuery } from '../lib/social';
+import { introBookingUrl, sendLead } from '../lib/lead';
 import { forgetReader, rememberReader, savedReader, type Reader } from '../lib/reader';
 import { linkTrackUrl, startVisit } from '../lib/visitTrack';
 import { evalExpr, sheetText } from '../lib/kitCalc';
@@ -32,7 +33,6 @@ import NotFoundPage from './NotFoundPage';
 
 const UI = {
   es: {
-    kicker: 'danielforeroj / kit',
     byline: 'Un kit de Daniel Forero',
     minutes: (n: number) => `${n} minutos`,
     contents: 'Lo que trae',
@@ -57,7 +57,6 @@ const UI = {
     notFound: 'Este kit no está disponible',
   },
   en: {
-    kicker: 'danielforeroj / kit',
     byline: 'A kit by Daniel Forero',
     minutes: (n: number) => `${n} minutes`,
     contents: "What's inside",
@@ -397,18 +396,19 @@ const Block: React.FC<{ block: KitBlock; ctx: Ctx; onUse: (what: 'copy' | 'downl
   }
 };
 
-function nextHref(page: KitContent['next']['page'], lang: Lang): { href: string; external: boolean } {
+function nextHref(page: KitContent['next']['page'], lang: Lang, search: string): { href: string; external: boolean } {
+  const query = entryQuery(search, 'home');
   switch (page) {
     case 'book':
-      return { href: BOOKING_URL, external: true };
+      return { href: introBookingUrl('kit'), external: true };
     case 'work':
-      return { href: localePath('/work-w-me', lang), external: false };
+      return { href: localePath('/work-w-me', lang) + query, external: false };
     case 'ai':
-      return { href: localePath('/ai', lang), external: false };
+      return { href: localePath('/ai', lang) + query, external: false };
     case 'geo':
-      return { href: localePath('/geo', lang), external: false };
+      return { href: localePath('/geo', lang) + query, external: false };
     default:
-      return { href: localePath('/crecer', lang), external: false };
+      return { href: localePath('/crecer', lang) + query, external: false };
   }
 }
 
@@ -435,6 +435,7 @@ const KitPage: React.FC = () => {
   const l = useUi().lead;
   const t = UI[lang];
   const entry = kitEntry(slug, lang);
+  const { search } = useLinkLocation();
 
   const [reader, setReader] = React.useState<Reader | null | 'unknown'>('unknown');
   const [kit, setKit] = React.useState<Kit | null>(null);
@@ -564,15 +565,12 @@ const KitPage: React.FC = () => {
     pushEvent({ event: what === 'copy' ? 'kit_copy' : 'kit_download', kit: entry.word, lang, block: id });
 
   const open = reader && reader !== 'unknown';
-  const next = content ? nextHref(content.next.page, lang) : null;
+  const next = content ? nextHref(content.next.page, lang, search) : null;
 
   return (
     <section className={open ? 'aif kit kit--open' : 'aif kit'}>
       <Seo title={`${title} | ${SITE.name}`} description={entry.line[lang] ?? title} path={path} noIndex />
       <div className="aif-panel kit-head">
-        <p className="aif-kicker">
-          {t.kicker} / {entry.word}
-        </p>
         <h1 className="aif-title">{title}</h1>
         <p className="aif-body kit-promise">{content?.promise ?? entry.line[lang]}</p>
         <p className="aif-meta">
@@ -587,7 +585,7 @@ const KitPage: React.FC = () => {
 
         {content ? (
           <nav className="kit-toc" aria-label={t.contents}>
-            <p className="aif-kicker">{t.contents}</p>
+            <h2 className="aif-subtitle">{t.contents}</h2>
             <ol>
               {content.sections.map((s) => (
                 <li key={s.id}>
@@ -652,7 +650,7 @@ const KitPage: React.FC = () => {
       {open && content ? (
         <div className="aif-panel kit-body" ref={bodyRef}>
           <div className="kit-howto">
-            <p className="aif-kicker">{t.howTo}</p>
+            <h2 className="aif-subtitle">{t.howTo}</h2>
             <ul>
               {content.howTo.map((h, i) => (
                 <li key={i}>
@@ -661,9 +659,8 @@ const KitPage: React.FC = () => {
               ))}
             </ul>
           </div>
-          {content.sections.map((s, i) => (
+          {content.sections.map((s) => (
             <section key={s.id} id={s.id} className="kit-section">
-              <p className="aif-kicker">{String(i + 1).padStart(2, '0')}</p>
               <h2 className="kit-section__title">{s.title}</h2>
               <p className="aif-body kit-section__intro">
                 <Inline text={s.intro} />
@@ -674,7 +671,7 @@ const KitPage: React.FC = () => {
             </section>
           ))}
           <div className="aif-offer kit-next">
-            <p className="aif-kicker">{t.nextTitle}</p>
+            <h2 className="aif-subtitle">{t.nextTitle}</h2>
             <p className="aif-offer__body">
               <Inline text={content.next.text} />
             </p>
