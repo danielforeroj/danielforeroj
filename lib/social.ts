@@ -21,8 +21,23 @@ function cleanSource(value: string): string {
     .replace(suffix, '');
 }
 
+// Shared /geo profile link. Preserve the existing internal reference codes
+// without needing to publish a second tracking parameter alongside utm_source.
+export function profileRef(params: URLSearchParams): string {
+  if (params.get('utm_medium') !== 'social' || params.get('utm_content') !== 'profile') return '';
+  switch (params.get('utm_source')?.toLowerCase()) {
+    case 'instagram': return 'ig-bio';
+    case 'tiktok': return 'tk-bio';
+    default: return '';
+  }
+}
+
+export function isBioLanding(path: string, search: string) {
+  return path === '/links' || (path === '/geo' && !!profileRef(new URLSearchParams(search)));
+}
+
 function source(params: URLSearchParams, fallback = ''): string {
-  return cleanSource(params.get('r') || '') || cleanSource(params.get('src') || '') || cleanSource(fallback);
+  return cleanSource(params.get('r') || '') || cleanSource(params.get('src') || '') || cleanSource(profileRef(params) || fallback);
 }
 
 function bioSource(src: string, fallback: string): string {
@@ -39,7 +54,7 @@ export function entryQuery(search: string, target: 'lead' | 'kits' | 'kit' | 'ho
   const utm = readUtm(params);
   const src = source(params, target === 'home' ? '' : utm.source);
   const query = new URLSearchParams();
-  const fromBio = /-bio$/i.test(params.get('r') || params.get('src') || '');
+  const fromBio = /-bio$/i.test(params.get('r') || params.get('src') || profileRef(params));
   const r = target === 'lead' ? bioSource(src, 'links')
     : target === 'kit' ? bioSource(src, 'kits')
     : target === 'home' && fromBio ? bioSource(src, '')

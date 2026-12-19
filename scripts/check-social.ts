@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { entryQuery, outgoingR } from '../lib/social';
+import { entryQuery, isBioLanding, outgoingR } from '../lib/social';
 
 assert.equal(outgoingR('?r=IG'), 'ig-bio');
 assert.equal(outgoingR('?r=IG-bio-bio'), 'ig-bio');
@@ -56,5 +56,16 @@ assert.equal(attribution().utm.campaign, 'bio-b');
 location.search = '?r=links';
 assert.equal(attribution().src, 'links');
 assert.deepEqual(attribution().utm, {});
+
+// A visitor can follow both bios in the same browser session.
+assert.equal(isBioLanding('/geo', ''), false);
+for (const [source, ref] of [['instagram', 'ig-bio'], ['tiktok', 'tk-bio']]) {
+  location.search = '?utm_source=' + source + '&utm_medium=social&utm_campaign=daniel_geo&utm_content=profile';
+  assert.equal(isBioLanding('/geo', location.search), true);
+  assert.equal(outgoingR(location.search), ref);
+  assert.equal(attribution().src, ref);
+  assert.equal(attribution().utm.source, source);
+  assert.equal(entryQuery(location.search, 'lead'), '?r=' + ref + '&' + location.search.slice(1));
+}
 
 console.log('Social attribution checks passed.');

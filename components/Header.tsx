@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { SECTIONS } from "../data/siteConfig";
 import { Arrow } from './Artwork';
-import { entryQuery } from '../lib/social';
+import { entryQuery, isBioLanding } from '../lib/social';
 import { altHref, basePath, localePath, otherLang, useLang, useLinkLocation, useUi } from "../lib/i18n";
 
 // Built from the same SECTIONS flags the router reads, so the nav can never
@@ -62,8 +62,9 @@ const Header: React.FC = () => {
   const t = useUi();
   const { pathname, search, hash } = useLinkLocation();
   const path = basePath(pathname);
-  const minimal = path === '/links' || path === '/crecer';
-  const query = entryQuery(search, path === '/links' ? 'lead' : 'home');
+  const bio = isBioLanding(path, search);
+  const minimal = bio || path === '/crecer';
+  const query = entryQuery(search, bio ? 'lead' : 'home');
   const home = localePath('/', lang);
   const links = LINKS.map((l) => ({
     label: t.nav[l.key],

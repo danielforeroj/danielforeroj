@@ -6,7 +6,7 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { basePath, langOfPath, localePath } from '../i18n';
-import { readUtm } from '../social';
+import { profileRef, readUtm } from '../social';
 import type { Lang, Utm } from './types';
 
 const isBrowser = typeof window !== 'undefined';
@@ -90,7 +90,7 @@ export function attribution(): Attribution {
   if (!isBrowser) return { src: '', utm: {}, referrer: '' };
   const params = new URLSearchParams(window.location.search);
   const utm = readUtm(params);
-  const explicitSource = (params.get('r') || params.get('src') || '').slice(0, 60);
+  const explicitSource = (params.get('r') || params.get('src') || profileRef(params)).slice(0, 60);
   const isBio = explicitSource.endsWith('-bio') || params.get('r') === 'links';
   const saved = readStore(ATTR_KEY);
   if (saved) {

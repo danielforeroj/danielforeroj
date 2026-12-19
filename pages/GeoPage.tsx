@@ -8,7 +8,7 @@ import { DFY, DIY, GEO_COPY, OFFER_END, geoDestination, geoScanUrl, monthlyPrice
 import { attribution, pushEvent } from '../lib/ai/context';
 import { basePath, localePath, LOCALE, useLang, useLinkLocation } from '../lib/i18n';
 import Seo from '../lib/SeoHead';
-import { entryQuery, outgoingR } from '../lib/social';
+import { entryQuery, isBioLanding, outgoingR } from '../lib/social';
 
 // Never bake a time-limited discount into a static page indefinitely.
 function useOfferClock() {
@@ -36,7 +36,8 @@ const GeoPage: React.FC = () => {
   const { pathname, search, hash, hydrated } = useLinkLocation();
   const navigate = useNavigate();
   const mode = hash === '#dfy' ? 'dfy' : 'diy';
-  const bio = basePath(pathname) === '/links';
+  const path = basePath(pathname);
+  const bio = isBioLanding(path, search);
   const es = lang === 'es';
   const t = GEO_COPY[lang];
   const scan = geoScanUrl(search, bio);
@@ -84,7 +85,7 @@ const GeoPage: React.FC = () => {
 
   return (
     <>
-      <Seo title={t.title} description={t.description} path={localePath(bio ? '/links' : '/geo', lang)} noIndex={bio} />
+      <Seo title={t.title} description={t.description} path={localePath(path, lang)} noIndex={path === '/links'} />
       <section className="hero hero--geo">
         <div className="frame hero__inner">
           <PortraitStage />

@@ -1,11 +1,12 @@
 import React from 'react';
-import { useLocation } from 'react-router-dom';
+import { isBioLanding } from '../lib/social';
 import { PROFILE } from '../data/profile';
-import { basePath } from '../lib/i18n';
+import { basePath, useLinkLocation } from '../lib/i18n';
 
 const Footer: React.FC = () => {
-  const { pathname } = useLocation();
-  const quiet = ['/crecer', '/links'].includes(basePath(pathname));
+  const { pathname, search } = useLinkLocation();
+  const path = basePath(pathname);
+  const quiet = path === '/crecer' || isBioLanding(path, search);
   return (
     <footer className="site-footer">
       <div className="frame footer-row">

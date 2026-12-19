@@ -1,9 +1,6 @@
 // Run after npm run build. The browser cannot send a real lead or analytics.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { withPreview } from './local-browser.mjs';
-
-const { redirects } = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
 
 await withPreview(async context => {
   const page = await context.newPage();
@@ -29,17 +26,15 @@ await withPreview(async context => {
   // Pin the browser clock to cover the active launch window regardless of test date.
   await page.clock.setFixedTime(new Date('2026-12-19T12:00:00Z'));
   for (const [entry, target, lang, net] of [
-    ['/links', '/crecer', 'es', 'ig'],
-    ['/en/links', '/en/grow', 'en', 'tk'],
+    ['/geo', '/crecer', 'es', 'ig'],
+    ['/en/geo', '/en/grow', 'en', 'tk'],
   ]) {
     const es = lang === 'es';
     const r = net + '-bio';
     const source = es ? 'instagram' : 'tiktok';
-    const redirect = redirects.find(rule => rule.source === '/' + source);
     const tags = { source, medium: 'social', campaign: 'daniel_geo', content: 'profile' };
-    const query = '?r=' + r + '&utm_source=' + source + '&utm_medium=social&utm_campaign=daniel_geo&utm_content=profile';
-    assert.equal(redirect.destination, '/links' + query);
-    const destination = target + query + '#start';
+    const query = '?utm_source=' + source + '&utm_medium=social&utm_campaign=daniel_geo&utm_content=profile';
+    const destination = target + '?r=' + r + '&' + query.slice(1) + '#start';
     await page.setViewportSize({ width: es ? 390 : 1280, height: 844 });
     if (!es) await page.addInitScript(() => {
       Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('Storage is blocked'); } });
@@ -85,8 +80,9 @@ await withPreview(async context => {
       assert.equal(colors[0], 'rgb(6, 9, 14)');
       assert.ok(colors.every(color => color === colors[0] || color === 'rgba(0, 0, 0, 0)'));
     }
-    assert.equal(await page.locator('a.lang-switch__item').getAttribute('href'), (es ? '/en/links' : '/links') + query);
-    assert.equal(await page.locator('meta[name=robots]').getAttribute('content'), 'noindex, nofollow');
+    assert.equal(await page.locator('a.lang-switch__item').getAttribute('href'), (es ? '/en/geo' : '/geo') + query);
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://danielforeroj.com' + entry);
+    assert.equal(await page.locator('.site-nav, .menu-button, .site-footer ul').count(), 0);
     assert.ok((await page.locator('meta[property="og:image"]').getAttribute('content')).endsWith('/geo-' + lang + '.jpg'));
     await page.locator('.plan-links a[href="#diy"]').click();
     await page.waitForURL('**#diy');
@@ -100,7 +96,7 @@ await withPreview(async context => {
     await page.waitForURL('**#dfy');
     assert.equal(await page.locator('[data-plan]:visible').count(), 2);
     assert.equal(await page.locator('#pricing-diy').isVisible(), false);
-    assert.equal(await page.locator('a.lang-switch__item').getAttribute('href'), (es ? '/en/links' : '/links') + query + '#dfy');
+    assert.equal(await page.locator('a.lang-switch__item').getAttribute('href'), (es ? '/en/geo' : '/geo') + query + '#dfy');
     assert.ok(Math.abs((await dfy.boundingBox()).y - top) < 2, 'Switching plans should preserve scroll');
     await dfy.press('ArrowLeft');
     await page.waitForURL('**#diy');
@@ -126,7 +122,7 @@ await withPreview(async context => {
       assert.equal((await events('links_click')).at(-1).entry, id);
     }
     assert.equal((await events('lead_submit')).length, 0);
-    await page.goto(target + query);
+    await page.goto(target + '?r=' + r + '&' + query.slice(1));
     await page.locator('.hero .action').click();
     await nextQuestion('bottleneck');
     assert.ok(page.url().endsWith(destination));
@@ -255,6 +251,7 @@ await withPreview(async context => {
     assert.equal(await link.locator('..').locator('strong').textContent(), 'US$' + amount);
   }
   await page.goto('/links?r=ig&utm_source=instagram');
+  assert.equal(await page.locator('meta[name=robots]').getAttribute('content'), 'noindex, nofollow');
   await page.waitForSelector('.clinic a[href*="utm_source=instagram"]');
   const scan = new URL(await page.locator('.geo-extras a').first().getAttribute('href'));
   assert.equal(scan.origin + scan.pathname + scan.hash, 'https://unboundgeo.com/intro#scan');

@@ -80,10 +80,13 @@ screens in `public/geo` come from Unbound GEO's /named campaign. The Linear
 example and the external cases in GeoStory are separate from Unbound clients.
 
 The free scan at `/intro#scan` opens the Unbound GEO scan dialog directly.
-Use `https://danielforeroj.com/instagram` or `https://danielforeroj.com/tiktok`
-for the respective bio. Vercel redirects to `/links` with `r=ig-bio` or
-`r=tk-bio`, the full platform name as `utm_source`, `utm_medium=social`,
-`utm_campaign=daniel_geo` and `utm_content=profile`. The Spanish page offers a
+Use the same public page for both profile links. Only the source changes.
+
+- Instagram `https://danielforeroj.com/geo?utm_source=instagram&utm_medium=social&utm_campaign=daniel_geo&utm_content=profile`
+- TikTok `https://danielforeroj.com/geo?utm_source=tiktok&utm_medium=social&utm_campaign=daniel_geo&utm_content=profile`
+
+The site derives the internal reference (`ig-bio` or `tk-bio`) from the tags.
+The Spanish page offers a
 language switch that retains these tags. The social landing and `/geo` share one plan
 catalog in `data/geo.ts`. DIY goes straight to the selected Unbound GEO checkout.
 Growth and Scale use the founder offer for twelve months on purchases before
@@ -91,7 +94,7 @@ Growth and Scale use the founder offer for twelve months on purchases before
 strategy call in Unbound App. The six-question diagnostic remains at `/crecer`
 and `/en/grow` for existing links.
 
-On `/links`, `links_view` and `links_click` go to dataLayer. Map these events
+On profile visits to `/geo` and legacy `/links`, `links_view` and `links_click` go to dataLayer. Map these events
 in GTM for analytics. Check free reports and purchases at
 `https://unboundgeo.com/admin/conversions` and booking attribution on Daniel’s
 Unbound App calendar link activity. GEO normally retains the first tagged visit
