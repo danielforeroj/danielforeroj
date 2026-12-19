@@ -33,8 +33,9 @@ await withPreview(async context => {
     const r = net + '-bio';
     const source = es ? 'instagram' : 'tiktok';
     const tags = { source, medium: 'social', campaign: 'daniel_geo', content: 'profile' };
-    const query = '?utm_source=' + source + '&utm_medium=social&utm_campaign=daniel_geo&utm_content=profile';
-    const destination = target + '?r=' + r + '&' + query.slice(1) + '#start';
+    const query = '?r=' + net;
+    const forwarded = '?r=' + r + '&utm_source=' + source + '&utm_medium=social&utm_campaign=daniel_geo&utm_content=profile';
+    const destination = target + forwarded + '#start';
     await page.setViewportSize({ width: es ? 390 : 1280, height: 844 });
     if (!es) await page.addInitScript(() => {
       Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('Storage is blocked'); } });
@@ -94,6 +95,7 @@ await withPreview(async context => {
     const top = (await diy.boundingBox()).y;
     await dfy.check();
     await page.waitForURL('**#dfy');
+    assert.equal(new URL(page.url()).search, query);
     assert.equal(await page.locator('[data-plan]:visible').count(), 2);
     assert.equal(await page.locator('#pricing-diy').isVisible(), false);
     assert.equal(await page.locator('a.lang-switch__item').getAttribute('href'), (es ? '/en/geo' : '/geo') + query + '#dfy');
@@ -122,7 +124,8 @@ await withPreview(async context => {
       assert.equal((await events('links_click')).at(-1).entry, id);
     }
     assert.equal((await events('lead_submit')).length, 0);
-    await page.goto(target + '?r=' + r + '&' + query.slice(1));
+    assert.ok((await page.locator('.geo-questions .text-link').getAttribute('href')).endsWith(forwarded + '#services'));
+    await page.goto(target + forwarded);
     await page.locator('.hero .action').click();
     await nextQuestion('bottleneck');
     assert.ok(page.url().endsWith(destination));

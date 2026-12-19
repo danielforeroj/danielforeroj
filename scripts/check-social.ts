@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { entryQuery, isBioLanding, outgoingR } from '../lib/social';
+import { campaignSearch, entryQuery, isBioLanding, outgoingR } from '../lib/social';
 
 assert.equal(outgoingR('?r=IG'), 'ig-bio');
 assert.equal(outgoingR('?r=IG-bio-bio'), 'ig-bio');
@@ -23,7 +23,7 @@ assert.equal(entryQuery('?utm_source=ig', 'home'), '?utm_source=ig');
 assert.equal(entryQuery('?utm_source=ig', 'lead'), '?r=ig-bio&utm_source=ig');
 
 const storage = new Map<string, string>();
-const location = { search: '?r=yt-clip&utm_campaign=first' };
+const location = { pathname: '/ai', search: '?r=yt-clip&utm_campaign=first' };
 const document = { referrer: 'https://example.com' };
 Object.defineProperties(globalThis, {
   window: {
@@ -68,4 +68,13 @@ for (const [source, ref] of [['instagram', 'ig-bio'], ['tiktok', 'tk-bio']]) {
   assert.equal(entryQuery(location.search, 'lead'), '?r=' + ref + '&' + location.search.slice(1));
 }
 
+assert.equal(campaignSearch('/ai', '?r=tk'), '?r=tk');
+assert.equal(campaignSearch('/geo', '?r=ig-fd-medir'), '?r=ig-fd-medir');
+location.pathname = '/geo';
+for (const [code, source] of [['ig', 'instagram'], ['tk', 'tiktok']]) {
+  location.search = '?r=' + code;
+  assert.equal(attribution().src, code + '-bio');
+  assert.deepEqual(attribution().utm, { source, medium: 'social', campaign: 'daniel_geo', content: 'profile' });
+  assert.equal(location.search, '?r=' + code);
+}
 console.log('Social attribution checks passed.');

@@ -21,8 +21,28 @@ function cleanSource(value: string): string {
     .replace(suffix, '');
 }
 
-// Shared /geo profile link. Preserve the existing internal reference codes
-// without needing to publish a second tracking parameter alongside utm_source.
+// Expand only the two short GEO bio codes. The browser keeps the original
+// query, including across language switches and changes to the plan selector.
+export function campaignSearch(path: string, search: string): string {
+  if (path !== '/geo') return search;
+  const params = new URLSearchParams(search);
+  const code = params.get('r')?.toLowerCase();
+  if (code !== 'ig' && code !== 'tk') return search;
+
+  params.set('r', code + '-bio');
+  const defaults = {
+    utm_source: code === 'ig' ? 'instagram' : 'tiktok',
+    utm_medium: 'social',
+    utm_campaign: 'daniel_geo',
+    utm_content: 'profile',
+  };
+  for (const [key, value] of Object.entries(defaults)) {
+    if (!params.get(key)) params.set(key, value);
+  }
+  return '?' + params.toString();
+}
+
+// Fully tagged URLs from existing campaigns are still supported.
 export function profileRef(params: URLSearchParams): string {
   if (params.get('utm_medium') !== 'social' || params.get('utm_content') !== 'profile') return '';
   switch (params.get('utm_source')?.toLowerCase()) {

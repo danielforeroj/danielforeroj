@@ -33,7 +33,7 @@ function useOfferClock() {
 
 const GeoPage: React.FC = () => {
   const lang = useLang();
-  const { pathname, search, hash, hydrated } = useLinkLocation();
+  const { pathname, search: query, tracking: search, hash, hydrated } = useLinkLocation();
   const navigate = useNavigate();
   const mode = hash === '#dfy' ? 'dfy' : 'diy';
   const path = basePath(pathname);
@@ -57,7 +57,7 @@ const GeoPage: React.FC = () => {
   function selectMode(next: 'diy' | 'dfy') {
     track(next);
     // Commit the hash in the radio's change event so its checked state never flashes back.
-    navigate({ search, hash: '#' + next }, { replace: true, flushSync: true });
+    navigate({ search: query, hash: '#' + next }, { replace: true, flushSync: true });
   }
   function priceLabel(price: number) {
     return 'US$' + price.toLocaleString(LOCALE[lang]);

@@ -14,6 +14,7 @@
 
 import React from 'react';
 import { useLocation } from 'react-router-dom';
+import { campaignSearch } from './social';
 
 export type Lang = 'en' | 'es';
 
@@ -102,7 +103,11 @@ const subscribe = () => () => {};
 export function useLinkLocation() {
   const { pathname, search, hash } = useLocation();
   const hydrated = React.useSyncExternalStore(subscribe, () => true, () => false);
-  return { pathname, search: hydrated ? search : '', hash: hydrated ? hash : '', hydrated };
+  const query = hydrated ? search : '';
+  return {
+    pathname, search: query, hash: hydrated ? hash : '', hydrated,
+    tracking: campaignSearch(basePath(pathname), query),
+  };
 }
 
 /** A path builder bound to the current language: lp('/blog') is /blog or /es/blog. */

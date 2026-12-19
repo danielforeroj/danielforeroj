@@ -6,7 +6,7 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { basePath, langOfPath, localePath } from '../i18n';
-import { profileRef, readUtm } from '../social';
+import { campaignSearch, profileRef, readUtm } from '../social';
 import type { Lang, Utm } from './types';
 
 const isBrowser = typeof window !== 'undefined';
@@ -80,6 +80,11 @@ export function sessionId(): string {
 
 const ATTR_KEY = 'dfj_ai_attr';
 
+function currentCampaign() {
+  const { pathname, search } = window.location;
+  return new URLSearchParams(campaignSearch(basePath(pathname), search));
+}
+
 export type Attribution = { src: string; utm: Utm; referrer: string };
 
 /**
@@ -88,7 +93,7 @@ export type Attribution = { src: string; utm: Utm; referrer: string };
  */
 export function attribution(): Attribution {
   if (!isBrowser) return { src: '', utm: {}, referrer: '' };
-  const params = new URLSearchParams(window.location.search);
+  const params = currentCampaign();
   const utm = readUtm(params);
   const explicitSource = (params.get('r') || params.get('src') || profileRef(params)).slice(0, 60);
   const isBio = explicitSource.endsWith('-bio') || params.get('r') === 'links';
@@ -130,7 +135,7 @@ export function pushEvent(e: DataLayerEvent) {
   const w = window as unknown as { dataLayer?: unknown[] };
   w.dataLayer = w.dataLayer || [];
   if (e.event === 'links_view' || e.event === 'links_click') {
-    const utm = readUtm(new URLSearchParams(window.location.search));
+    const utm = readUtm(currentCampaign());
     w.dataLayer.push({
       ...e,
       utm_source: utm.source ?? null,

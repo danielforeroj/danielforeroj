@@ -80,14 +80,15 @@ screens in `public/geo` come from Unbound GEO's /named campaign. The Linear
 example and the external cases in GeoStory are separate from Unbound clients.
 
 The free scan at `/intro#scan` opens the Unbound GEO scan dialog directly.
-Use the same public page for both profile links. Only the source changes.
+Use these short URLs in the social profiles.
 
-- Instagram `https://danielforeroj.com/geo?utm_source=instagram&utm_medium=social&utm_campaign=daniel_geo&utm_content=profile`
-- TikTok `https://danielforeroj.com/geo?utm_source=tiktok&utm_medium=social&utm_campaign=daniel_geo&utm_content=profile`
+- Instagram `https://danielforeroj.com/geo?r=ig`
+- TikTok `https://danielforeroj.com/geo?r=tk`
 
-The site derives the internal reference (`ig-bio` or `tk-bio`) from the tags.
-The Spanish page offers a
-language switch that retains these tags. The social landing and `/geo` share one plan
+On GEO only, the tracking code expands the reference to `ig-bio` or `tk-bio`
+and supplies the platform name, social medium, `daniel_geo` campaign and
+`profile` content. The address bar and language switch keep the short query.
+Explicit UTMs take precedence. The social landing and `/geo` share one plan
 catalog in `data/geo.ts`. DIY goes straight to the selected Unbound GEO checkout.
 Growth and Scale use the founder offer for twelve months on purchases before
 2027-01-01 00:00 Eastern. Both managed options open Daniel’s individual GEO

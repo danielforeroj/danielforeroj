@@ -60,7 +60,7 @@ const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const lang = useLang();
   const t = useUi();
-  const { pathname, search, hash } = useLinkLocation();
+  const { pathname, tracking: search, hash } = useLinkLocation();
   const path = basePath(pathname);
   const bio = isBioLanding(path, search);
   const minimal = bio || path === '/crecer';

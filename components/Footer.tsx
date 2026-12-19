@@ -4,7 +4,7 @@ import { PROFILE } from '../data/profile';
 import { basePath, useLinkLocation } from '../lib/i18n';
 
 const Footer: React.FC = () => {
-  const { pathname, search } = useLinkLocation();
+  const { pathname, tracking: search } = useLinkLocation();
   const path = basePath(pathname);
   const quiet = path === '/crecer' || isBioLanding(path, search);
   return (
