@@ -253,8 +253,58 @@ await withPreview(async context => {
     assert.equal(url.searchParams.get('utm_content'), 'test-df-web-' + id);
     assert.equal(await link.locator('..').locator('strong').textContent(), 'US$' + amount);
   }
-  await page.goto('/links?r=ig&utm_source=instagram');
-  assert.equal(await page.locator('meta[name=robots]').getAttribute('content'), 'noindex, nofollow');
+  // /links and /en/links: public profiles, the site and the projects. Never WhatsApp or Telegram.
+  for (const [path, lang, home, geo] of [['/links', 'es', '/es', '/geo'], ['/en/links', 'en', '/', '/en/geo']]) {
+    const source = await (await fetch(new URL(path, page.url()))).text();
+    assert.ok(source.includes('class="profiles"'), path + ' is not prerendered');
+    const query = '?r=ig&utm_source=instagram&utm_campaign=bio';
+    const forwarded = '?r=ig-bio&utm_source=instagram&utm_campaign=bio';
+    const open = async () => {
+      await page.goto(path + query);
+      await page.waitForSelector('.projects a[href*="utm_source=instagram"]');
+    };
+    await open();
+    for (const html of [source, await page.content()]) {
+      assert.ok(!/whatsapp|wa\.me|telegram|t\.me\//i.test(html), path + ' shows a private channel');
+    }
+    assert.equal(await page.locator('html').getAttribute('lang'), lang);
+    assert.equal(await page.locator('meta[name=robots]').getAttribute('content'), 'noindex, nofollow');
+    assert.equal(await page.locator('script[type="application/ld+json"]').count(), 0);
+    assert.ok((await page.locator('meta[property="og:image"]').getAttribute('content')).endsWith('/profile-' + lang + '.jpg'));
+    assert.deepEqual(await page.locator('.profiles a').evaluateAll(els => els.map(a => a.href)), [
+      'https://www.instagram.com/danielforeroj/', 'https://www.tiktok.com/@danielforeroj',
+      'https://www.youtube.com/@danielforeroj', 'https://www.linkedin.com/in/danielforeroj/',
+      'https://x.com/danielforeroj', 'https://www.threads.com/@danielforeroj',
+    ]);
+    assert.deepEqual(await page.locator('.projects a').evaluateAll(els => els.map(a => a.getAttribute('href'))), [
+      home + forwarded, geo + forwarded, 'https://unboundhq.io/' + (lang === 'es' ? 'es' : ''),
+    ]);
+    const view = (await events('links_view')).at(-1);
+    assert.deepEqual([view.r, view.lang, view.utm_source, view.utm_campaign], ['ig-bio', lang, 'instagram', 'bio']);
+    assert.equal(await page.locator('a.lang-switch__item').getAttribute('href'), (lang === 'es' ? '/en/links' : '/links') + query);
+    // Popups stay closed. React still sees the click.
+    await page.evaluate(() => document.addEventListener('click', e => {
+      if (e.target.closest('a[target=_blank]')) e.preventDefault();
+    }, { capture: true }));
+    for (const link of await page.locator('.profiles a, .projects a[target=_blank]').all()) await link.click();
+    assert.deepEqual((await events('links_click')).map(e => e.entry),
+      ['instagram', 'tiktok', 'youtube', 'linkedin', 'x', 'threads', 'unboundhq']);
+    for (const [i, entry, arrived] of [[0, 'website', '.hero--home'], [1, 'geo', '#pricing-diy']]) {
+      await open();
+      await page.locator('.projects a').nth(i).click();
+      await page.locator(arrived).waitFor();
+      assert.equal((await events('links_click')).at(-1).entry, entry);
+      if (entry === 'geo') {
+        assert.equal(new URL(page.url()).pathname + new URL(page.url()).search, geo + forwarded);
+        const buy = new URL(await page.locator('[data-plan="starter"]').getAttribute('href'));
+        assert.equal(buy.searchParams.get('utm_source'), 'instagram');
+        assert.equal(buy.searchParams.get('utm_campaign'), 'bio');
+      }
+    }
+  }
+
+  await page.goto('/geo?r=ig&utm_source=instagram');
+  assert.equal(await page.locator('meta[name=robots]').count(), 0);
   await page.waitForSelector('.clinic a[href*="utm_source=instagram"]');
   const scan = new URL(await page.locator('.geo-extras a').first().getAttribute('href'));
   assert.equal(scan.origin + scan.pathname + scan.hash, 'https://unboundgeo.com/intro#scan');
@@ -263,17 +313,20 @@ await withPreview(async context => {
   await page.locator('.geo-extras a').last().click();
   const kit = page.locator('.kit-list__item').first();
   await kit.waitFor();
-  assert.ok((await kit.getAttribute('href')).endsWith('?r=ig-bio&utm_source=instagram'));
+  assert.ok((await kit.getAttribute('href')).endsWith('?r=ig-bio&utm_source=instagram&utm_medium=social&utm_campaign=daniel_geo&utm_content=profile'));
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 820 });
-    for (const path of ['/', '/es', '/links', '/en/links', '/crecer']) {
+    for (const path of ['/', '/es', '/geo', '/en/geo', '/links', '/en/links', '/crecer']) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.locator('h1').count(), 1);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, path + ' at ' + width);
+      // The page clips sideways, so a button that is too wide does not show up above.
+      assert.equal(await page.locator('.profiles a, .projects a, .projects svg').evaluateAll(els => els.filter(el =>
+        el.getBoundingClientRect().right > el.closest('ul').getBoundingClientRect().right + .5).length), 0, path + ' cuts a button at ' + width);
       const cta = await page.locator('.hero .action').first().boundingBox();
       // Leave room for Daniel's portrait above the headline on small screens.
-      const limit = width <= 400 && path.endsWith('/links') ? 580 : 720;
+      const limit = width <= 400 && path.endsWith('/geo') ? 580 : 720;
       assert.ok(cta.y + cta.height <= limit, path + ' CTA at ' + width + ' bottom ' + (cta.y + cta.height));
     }
   }

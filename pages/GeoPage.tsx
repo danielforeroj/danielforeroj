@@ -85,7 +85,7 @@ const GeoPage: React.FC = () => {
 
   return (
     <>
-      <Seo title={t.title} description={t.description} path={localePath(path, lang)} noIndex={path === '/links'} />
+      <Seo title={t.title} description={t.description} path={localePath(path, lang)} />
       <section className="hero hero--geo">
         <div className="frame hero__inner">
           <PortraitStage />

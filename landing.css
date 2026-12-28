@@ -123,6 +123,26 @@
 .text-link .arrow, .directory__row:hover { color: var(--accent); }
 
 
+/* /links. The same family as /conferences-contact (lib/contact/page.js). */
+#main-content:has(> .hero--links) { display: grid; }
+.hero--links { display: flex; align-items: center; }
+.hero--links .hero__copy { max-width: 470px; }
+.hero--links h1, :lang(en) .hero--links h1 { font-size: 83px; line-height: 1; letter-spacing: -.06em; white-space: nowrap; margin: 0 0 10px; }
+.profiles { display: grid; grid-template-columns: 1fr 1fr; margin-top: 22px; border-top: 1px solid var(--line); }
+.profiles li { border-bottom: 1px solid var(--line); }
+.profiles li:nth-child(odd) { border-right: 1px solid var(--line); }
+.profiles a { display: flex; align-items: center; justify-content: space-between; min-height: 58px; font-size: 18px; font-weight: 600; letter-spacing: -.025em; }
+.profiles li:nth-child(odd) a { padding-right: 18px; }
+.profiles li:nth-child(even) a { padding-left: 18px; }
+.profiles .arrow { color: var(--muted); width: 18px; }
+.projects { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 28px; }
+.projects .action { width: 100%; justify-content: flex-start; min-height: 58px; padding: 12px 18px; font-size: 18px; gap: 10px; }
+.projects .action span { white-space: nowrap; }
+.projects small { text-wrap: balance; line-height: 1.25; font-size: 14px; font-weight: 500; letter-spacing: -.01em; margin-left: auto; text-align: right; }
+.projects .action--dark small { color: var(--muted); }
+.projects .arrow { width: 19px; }
+@media (hover:hover) { .profiles a:hover, .profiles a:hover .arrow { color: var(--accent); } }
+
 .spread { display: grid; grid-template-columns: 35% 1fr; gap: 8%; padding-block: clamp(64px, 7vw, 110px); }
 .spread + .spread, .closing, .plans { border-top: 1px solid var(--line); }
 .spread h2, .closing h2, .pricing h2 {
@@ -253,6 +273,7 @@
 @media (max-width: 900px) {
   .hero__inner { padding-block: 56px; }
   .hero h1 { font-size: 5.85vw; }
+  .hero--links h1, :lang(en) .hero--links h1 { font-size: 8.8vw; }
   :lang(en) .hero--home h1, .hero--geo h1 { font-size: 5.85vw; }
   .portrait-stage { right: -10%; width: 53%; bottom: 5%; }
   .hero__copy .hero__body { width: 90%; }
@@ -277,6 +298,10 @@
     position: relative; right: auto; bottom: auto; width: var(--portrait);
   }
   .hero--geo .portrait-stage { --portrait: clamp(166px, 48vw, 240px); }
+  .hero--links { align-items: flex-start; }
+  .hero--links .hero__inner { padding-block: 0 32px; flex-direction: column; }
+  .hero--links .portrait-stage { --portrait: clamp(180px, 54vw, 294px); }
+  .hero--links h1, :lang(en) .hero--links h1 { font-size: min(15.6vw, 83px); margin: 8px 0 6px; }
   .portrait-stage__subject { left: -2%; width: 106%; }
   .portrait-stage .filaments { bottom: -4%; width: 156%; left: -28%; }
   .hero--home h1 { margin-block: 14px; }
@@ -320,6 +345,8 @@
   .engines li { letter-spacing: -.04em; }
 }
 @media (max-width: 365px) {
+  .projects .action { padding-inline: 12px; gap: 8px; font-size: 16px; }
+  .projects small { font-size: 13px; }
   .intro__actions .action { width: 100%; }
   .intro__actions .text-link { margin-inline: auto; }
   .engines li { flex-direction: column; }

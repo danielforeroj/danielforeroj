@@ -54,7 +54,7 @@ await withPreview(async context => {
 
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 844 });
-    for (const path of ['/es', '/', '/links', '/en/links']) {
+    for (const path of ['/es', '/', '/geo', '/en/geo', '/links', '/en/links']) {
       try {
         await page.emulateMedia({ reducedMotion: 'no-preference' });
         await page.goto(path);
@@ -90,7 +90,7 @@ await withPreview(async context => {
       }
     }
   }
-  await page.goto('/links');
+  await page.goto('/geo');
   const gallery = page.locator('.client-gallery');
   const track = gallery.locator('.client-gallery__track');
   await gallery.scrollIntoViewIfNeeded();

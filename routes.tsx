@@ -89,7 +89,7 @@ const entryPages = (lang: Lang): Child[] => {
   return [
     { path: p('/crecer'), element: <GrowPage /> },
     { path: p('/geo'), element: <GeoPage /> },
-    // The bio link hub (2026-10-05): /links and /en/links. See pages/LinksPage.tsx.
+    // Daniel's public social profiles and projects (2026-12-27): /links and /en/links. See pages/LinksPage.tsx.
     { path: p('/links'), element: <LinksPage /> },
     // The kits of the faceless videos (2026-11-27): /kit and /en/kit list them, and each
     // kit is prerendered only in the languages it exists in. See pages/KitPage.tsx.

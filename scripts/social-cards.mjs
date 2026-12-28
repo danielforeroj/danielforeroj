@@ -4,7 +4,7 @@ import { withPreview } from './local-browser.mjs';
 await withPreview(async context => {
   const page = await context.newPage();
   await page.setViewportSize({ width: 1200, height: 630 });
-  for (const [path, name] of [['/', 'profile-en'], ['/es', 'profile-es'], ['/en/links', 'geo-en'], ['/links', 'geo-es']]) {
+  for (const [path, name] of [['/', 'profile-en'], ['/es', 'profile-es'], ['/en/geo', 'geo-en'], ['/geo', 'geo-es']]) {
     await page.goto(path);
     await page.addStyleTag({ content: `
       .site-header { position: absolute; inset: 55px auto auto 70px; }

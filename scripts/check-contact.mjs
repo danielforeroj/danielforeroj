@@ -76,7 +76,7 @@ async function check() {
     method: 'POST', redirect: 'manual', headers: { 'x-forwarded-for': ip, ...extra }, body: new URLSearchParams({ password }),
   });
   const cookieOf = response => response.headers.get('set-cookie')?.split(';')[0];
-  const PRIVATE = [PHONE, 'wa.me', 't.me/', 'linkedin.com', 'instagram.com', 'x.com/', 'tiktok.com', 'youtube.com', TEST.CONTACT_QR_KEY, TEST.CONTACT_PASSWORD, TEST.CONTACT_COOKIE_SECRET];
+  const PRIVATE = [PHONE, 'wa.me', 't.me/', 'linkedin.com', 'instagram.com', 'x.com/', 'tiktok.com', 'youtube.com', 'threads.com', TEST.CONTACT_QR_KEY, TEST.CONTACT_PASSWORD, TEST.CONTACT_COOKIE_SECRET];
 
   async function locked(response, status = 401) {
     assert.equal(response.status, status);
@@ -123,7 +123,7 @@ async function check() {
       assert.equal(page.status, 200);
       guarded(page);
       const html = await page.text();
-      const order = [`https://wa.me/${PHONE}`, 'https://t.me/danielforeroj', 'https://www.linkedin.com/in/danielforeroj/', 'https://www.instagram.com/danielforeroj/', 'https://x.com/danielforeroj', 'https://www.tiktok.com/@danielforeroj', 'https://www.youtube.com/@danielforeroj', 'href="/"'].map(link => html.indexOf(link));
+      const order = [`https://wa.me/${PHONE}`, 'https://t.me/danielforeroj', 'href="https://danielforeroj.com/"', 'https://www.linkedin.com/in/danielforeroj/', 'https://www.instagram.com/danielforeroj/', 'https://x.com/danielforeroj', 'https://www.tiktok.com/@danielforeroj', 'https://www.youtube.com/@danielforeroj', 'https://www.threads.com/@danielforeroj'].map(link => html.indexOf(link));
       assert(order.every((at, i) => at > (order[i - 1] ?? 0)), `links missing or out of order: ${order}`);
       for (const value of [TEST.CONTACT_QR_KEY, TEST.CONTACT_PASSWORD, TEST.CONTACT_COOKIE_SECRET]) assert(!html.includes(value));
     },

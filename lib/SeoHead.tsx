@@ -54,7 +54,7 @@ export const Seo: React.FC<SeoProps> = ({
   // reciprocal because both pages compute it from the same base path.
   const lang = langOfPath(path);
   const base = basePath(path);
-  const image = ogImage ?? shareImage(lang, base === '/links' || base === '/geo');
+  const image = ogImage ?? shareImage(lang, base === '/geo');
   const alternates = LANGS.map((l) => ({ hreflang: LOCALE[l].slice(0, 2), href: `${SITE.url}${localePath(base, l)}` }));
   const xDefault = `${SITE.url}${localePath(base, nativeLang(base))}`;
 

@@ -28,7 +28,7 @@ and the logic lives in `lib/i18n.ts`.
 | AI resource | `/en/ai/recursos/:key` | `/ai/recursos/:key` |
 | Growth diagnostic | `/en/grow` | `/crecer` |
 | Unbound GEO plans | `/en/geo` | `/geo` |
-| GEO landing for social profiles (noindex) | `/en/links` | `/links` |
+| Social profiles and projects (noindex) | `/en/links` | `/links` |
 | Gated report (noindex) | `/d/:slug` | `/es/d/:slug` |
 | Video kit (noindex) | `/en/kit/:slug` | `/kit/:slug` |
 | Kit list (noindex) | `/en/kit` | `/kit` |
@@ -89,14 +89,21 @@ Use these short URLs in the social profiles.
 On GEO only, the tracking code expands the reference to `ig-bio` or `tk-bio`
 and supplies the platform name, social medium, `daniel_geo` campaign and
 `profile` content. The address bar and language switch keep the short query.
-Explicit UTMs take precedence. The social landing and `/geo` share one plan
-catalog in `data/geo.ts`. DIY goes straight to the selected Unbound GEO checkout.
+Explicit UTMs take precedence. The plan catalog is in `data/geo.ts`. DIY goes straight to the selected Unbound GEO checkout.
 Growth and Scale use the founder offer for twelve months on purchases before
 2027-01-01 00:00 Eastern. Both managed options open Daniel’s individual GEO
 strategy call in Unbound App. The six-question diagnostic remains at `/crecer`
 and `/en/grow` for existing links.
 
-On profile visits to `/geo` and legacy `/links`, `links_view` and `links_click` go to dataLayer. Map these events
+`/links` and `/en/links` list Daniel's social profiles (Instagram, TikTok, YouTube,
+LinkedIn, X, Threads) and, set apart, this site, `/geo` and unboundhq.io (2026-12-27).
+Until then they showed the same GEO landing as `/geo`, so an old bio or message that sends
+people to `/links` for the GEO plans should point to `/geo`. WhatsApp and Telegram never go
+on this page: they are only on the private `/conferences-contact`. The links to the home
+page and `/geo` carry the UTMs and `r` (`links` when the visit had none).
+
+On profile visits to `/geo` and on `/links`, `links_view` and `links_click` go to dataLayer
+(on `/links`, `entry` is the network in lowercase, `website`, `geo` or `unboundhq`). Map these events
 in GTM for analytics. Check free reports and purchases at
 `https://unboundgeo.com/admin/conversions` and booking attribution on Daniel’s
 Unbound App calendar link activity. GEO normally retains the first tagged visit
