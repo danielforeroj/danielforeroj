@@ -18,7 +18,13 @@ await withPreview(async context => {
 
   let payload;
   let status;
+  let proofs = 0;
   await page.route('https://unboundoperators.app/api/contact', route => {
+    // The form proof (lib/formProof.ts), asked once when the contact step shows.
+    if (route.request().method() === 'GET') {
+      proofs += 1;
+      return route.fulfill({ json: { t: 'test-proof' } });
+    }
     payload = route.request().postDataJSON();
     return route.fulfill({ status, json: { ok: status === 200 } });
   });
@@ -177,6 +183,8 @@ await withPreview(async context => {
     assert.equal(payload.page, 'https://danielforeroj.com' + target);
     assert.ok(payload.message.includes('bottleneck=conversion'));
     assert.equal(payload.site, 'danielforeroj');
+    assert.equal(payload.t, 'test-proof');
+    assert.equal(proofs, es ? 1 : 2, 'one proof per visit to the contact step, not per submit');
     assert.deepEqual(await events('lead_submit'), [{ event: 'lead_submit', page: 'crecer', lang, r }]);
     assert.equal((await events('diagnostic_step')).at(-1).step, 'result');
     assert.ok(!JSON.stringify(await events('diagnostic_step')).includes('example@example.org'));

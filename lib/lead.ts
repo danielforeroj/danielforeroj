@@ -25,7 +25,8 @@ import { attribution, pushEvent } from './ai/context';
 import type { Lang } from './i18n';
 import { SITE } from '../data/siteConfig';
 
-const ENDPOINT = 'https://unboundoperators.app/api/contact';
+/** Also answers GET with the form proof (lib/formProof.ts). */
+export const LEAD_ENDPOINT = 'https://unboundoperators.app/api/contact';
 
 /** Daniel's intro call, the same booking page /virtual-coffee embeds. */
 const BOOKING_URL = 'https://unboundoperators.app/book/danielforeroj/intro-call';
@@ -72,6 +73,13 @@ export type LeadInput = {
    * already reach Daniel alone, by DM, from the app's tracker.
    */
   notify?: 'none';
+  /**
+   * The proof useFormProof() fetched when the form or gate became visible, sent as `t`
+   * only when it is a non-empty string. The server reads the time since that GET, and a
+   * proof younger than 3 seconds counts as a bot, so a submit no person typed (a known
+   * reader recorded automatically) must leave it out.
+   */
+  proof?: string;
 };
 
 export type LeadResult = { ok: true } | { ok: false; status: number };
@@ -106,13 +114,14 @@ export async function sendLead(p: LeadInput): Promise<LeadResult> {
     message: leadMessage(p),
     hp: p.hp,
     notify: p.notify,
+    t: typeof p.proof === 'string' && p.proof ? p.proof : undefined,
   };
   if (import.meta.env.MODE === 'mock') {
     console.info('[lead] mock submit', body);
     return { ok: true };
   }
   try {
-    const res = await fetch(ENDPOINT, {
+    const res = await fetch(LEAD_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

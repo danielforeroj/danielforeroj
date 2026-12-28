@@ -6,6 +6,7 @@ import { localePath, useLang, useUi } from '../lib/i18n';
 import { attribution } from '../lib/ai/context';
 import { forgetReader, rememberReader, savedReader, type Reader } from '../lib/reader';
 import { sendLead } from '../lib/lead';
+import { useFormProof } from '../lib/formProof';
 import { loadReportHtml, reportBySlug, roomItem, roomItems, type Report, type RoomItem } from '../data/reports';
 import { linkTrackUrl, roomDocTrackUrl, startVisit, type Visit } from '../lib/visitTrack';
 import { LeadFields, validateFields, type LeadField } from '../components/LeadFields';
@@ -158,6 +159,8 @@ const ReportPage: React.FC = () => {
   const frameWrap = React.useRef<HTMLDivElement>(null);
   const remeasure = React.useRef<() => void>(() => {});
   const visit = React.useRef<Visit | null>(null);
+  // Asked when the gate shows: on arrival for a new reader, or after forgetReader().
+  const proof = useFormProof(reader === null);
 
   React.useEffect(() => {
     attribution();
@@ -243,6 +246,7 @@ const ReportPage: React.FC = () => {
       lines: [`Abrió el informe: ${report.title.es}`, `nombre: ${next.name || '(no lo dio)'}`],
       hp,
       notify: 'none',
+      proof,
     });
     // The reader gets in whatever the endpoint answered: the visit itself carries the
     // email to the app, so a failed capture is still recorded there.

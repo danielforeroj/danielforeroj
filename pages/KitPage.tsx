@@ -6,6 +6,7 @@ import { localePath, useLang, useLinkLocation, useUi, type Lang } from '../lib/i
 import { attribution, pushEvent, readStore, writeStore } from '../lib/ai/context';
 import { entryQuery } from '../lib/social';
 import { introBookingUrl, sendLead } from '../lib/lead';
+import { useFormProof } from '../lib/formProof';
 import { forgetReader, rememberReader, savedReader, type Reader } from '../lib/reader';
 import { linkTrackUrl, startVisit } from '../lib/visitTrack';
 import { evalExpr, sheetText } from '../lib/kitCalc';
@@ -445,6 +446,8 @@ const KitPage: React.FC = () => {
   const [hp, setHp] = React.useState('');
   const [busy, setBusy] = React.useState(false);
   const bodyRef = React.useRef<HTMLDivElement>(null);
+  // Asked when the gate shows: on arrival for a new reader, or after forgetReader().
+  const proof = useFormProof(reader === null);
 
   const ref = React.useMemo(() => {
     if (typeof window === 'undefined') return { src: '', parsed: null as ReturnType<typeof parseKitRef> };
@@ -515,6 +518,7 @@ const KitPage: React.FC = () => {
       lines: [...kitLeadLines(entry, ref.parsed, reader), 'entró sin formulario: el navegador ya lo conocía'],
       hp: '',
       notify: 'none',
+      // No proof: nobody typed anything, and the server reads a proof this young as a bot.
     });
     pushEvent({ event: 'kit_unlock', kit: entry.word, lang, r: ref.src });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -553,6 +557,7 @@ const KitPage: React.FC = () => {
       lines: kitLeadLines(entry, ref.parsed, next),
       hp,
       notify: 'none',
+      proof,
     });
     // In whatever the endpoint answered: the kit is the promise of the video.
     rememberReader(next);

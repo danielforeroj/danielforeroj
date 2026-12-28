@@ -8,6 +8,7 @@ import { localePath, useLang, useUi } from '../lib/i18n';
 import { attribution, pushEvent } from '../lib/ai/context';
 import { QUESTIONS, answerLines, isComplete, readout, type DxAnswers, type DxQuestion } from '../lib/diagnostico';
 import { introBookingUrl, sendLead } from '../lib/lead';
+import { useFormProof } from '../lib/formProof';
 import { LeadFields, validateFields, type LeadField } from '../components/LeadFields';
 
 // The growth diagnostic: the entry point for the growth, strategy, sales and
@@ -34,6 +35,8 @@ const GrowPage: React.FC = () => {
   const [hp, setHp] = React.useState('');
   const [busy, setBusy] = React.useState(false);
   const panelRef = React.useRef<HTMLDivElement>(null);
+  // Asked when the contact step first shows, kept if the visitor steps back and returns.
+  const proof = useFormProof(step === 'contact');
   const order: Step[] = ['intro', ...QUESTIONS.map((q) => q.key), 'contact', 'result'];
   const idx = order.indexOf(step);
   const qIndex = QUESTIONS.findIndex((q) => q.key === step);
@@ -113,6 +116,7 @@ const GrowPage: React.FC = () => {
       website: values.website,
       lines: ['Respuestas:', ...answerLines(answers).map((x) => `- ${x}`), '', 'Lectura que vio:', ...lines.map((x) => `- ${x}`)],
       hp,
+      proof,
     });
     setBusy(false);
     if (r.ok) go('result');

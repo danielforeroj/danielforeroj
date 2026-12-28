@@ -5,6 +5,7 @@ import Seo from '../lib/SeoHead';
 import { localePath, useLang, useUi } from '../lib/i18n';
 import { attribution } from '../lib/ai/context';
 import { introBookingUrl, sendLead } from '../lib/lead';
+import { useFormProof } from '../lib/formProof';
 import { LeadFields, validateFields, type LeadField } from '../components/LeadFields';
 
 // The entry point for founders (pillar P5, and the English feeds): the
@@ -28,6 +29,8 @@ const WorkWithMePage: React.FC = () => {
   const [hp, setHp] = React.useState('');
   const [busy, setBusy] = React.useState(false);
   const [sent, setSent] = React.useState(false);
+  // The form is on screen from the start.
+  const proof = useFormProof(!sent);
 
   React.useEffect(() => {
     attribution();
@@ -63,6 +66,7 @@ const WorkWithMePage: React.FC = () => {
       website: values.website,
       lines: [`Etapa: ${stage ? stage[1] : values.stage} [stage=${values.stage}]`, '', (values.message ?? '').trim()],
       hp,
+      proof,
     });
     setBusy(false);
     if (r.ok) setSent(true);
