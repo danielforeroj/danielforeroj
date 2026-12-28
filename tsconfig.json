@@ -10,6 +10,8 @@
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "types": ["vite/client", "node"],
+    // For the function in api/ and lib/contact (plain JS, so Vercel runs the file we test).
+    "allowJs": true,
 
     "strict": true,
     "noUnusedLocals": true,
@@ -25,6 +27,6 @@
     // Type checking only. The build is Vite's job.
     "noEmit": true
   },
-  "include": ["*.ts", "*.tsx", "components", "data", "lib", "pages", "themes"],
+  "include": ["*.ts", "*.tsx", "api", "components", "data", "lib", "pages", "themes"],
   "exclude": ["node_modules", "dist", "scripts"]
 }

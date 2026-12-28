@@ -6,12 +6,13 @@
   "scripts": {
     "dev": "vite",
     "dev:mock": "vite --mode mock",
-    "build": "vite-react-ssg build && node scripts/gen-sitemap.mjs",
+    "build": "vite-react-ssg build && node scripts/gen-sitemap.mjs && node scripts/contact-assets.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "check:kits": "npx --yes tsx scripts/check-kits.ts",
     "check:funnel": "npx --yes tsx scripts/check-social.ts && npx --yes tsx scripts/check-diagnostic.ts && node scripts/check-funnel.mjs",
     "check:motion": "node scripts/check-motion.mjs",
+    "check:contact": "node scripts/check-contact.mjs",
     "og": "node scripts/social-cards.mjs",
     "seo:ping": "node scripts/indexnow.mjs"
   },

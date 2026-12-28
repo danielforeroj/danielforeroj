@@ -3,6 +3,15 @@
   "trailingSlash": false,
   "headers": [
     {
+      "source": "/contact/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
       "source": "/d/:path*",
       "headers": [
         {
@@ -22,6 +31,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/conferences-contact",
+      "destination": "/api/conferences-contact"
+    },
     {
       "source": "/api/ai/:path*",
       "destination": "https://unboundoperators.app/api/ai/:path*"

@@ -32,6 +32,7 @@ and the logic lives in `lib/i18n.ts`.
 | Gated report (noindex) | `/d/:slug` | `/es/d/:slug` |
 | Video kit (noindex) | `/en/kit/:slug` | `/kit/:slug` |
 | Kit list (noindex) | `/en/kit` | `/kit` |
+| Conference contact page (private, noindex) | `/conferences-contact` | same URL, by browser language |
 
 Every URL that existed before keeps working and keeps its language: the site was
 written in English, so its translation lives under `/es`; the `/ai` guide was
@@ -231,3 +232,34 @@ lands. CONTROL is the one kit in both languages. `/kit` lists them all.
   `yt-fd-deck`); the app tells the videos apart from the comment thread it answered, and counts
   Instagram DM clicks on its own tracked link. `parseKitRef` also reads a per-video
   `<net>-fd-es01`. dataLayer: `kit_view`, `kit_unlock`, `kit_copy`, `kit_download`.
+
+## Conference contact page (/conferences-contact)
+
+The page behind the QR on Daniel's watch (2026-12-27). It is not a React route: the function
+`api/conferences-contact.js` renders it, through a rewrite in `vercel.json`, so nothing it
+guards is prerendered or bundled. It is not in the sitemap or llms.txt and loads no analytics.
+
+- **Access.** `/conferences-contact?k=<key>` checks the key, sets a signed cookie for 72 hours and
+  redirects to the clean URL. Without a valid cookie there is a password form, and the password
+  sets the same cookie. The expiry is inside the signature and checked on the server. A visit does
+  not extend it; a new scan or the password starts a new 72 hours.
+- **Settings**, in Vercel only, never in git. A change needs a redeploy.
+
+  | Variable | What it is |
+  | --- | --- |
+  | `CONTACT_COOKIE_SECRET` | random, 32 characters or more. Changing it closes the page on every device |
+  | `CONTACT_QR_KEY` | random, letters and digits, 16 characters or more. Changing it retires the old QR, not the open devices |
+  | `CONTACT_PASSWORD` | 8 characters or more. Longer is safer, see the limits |
+  | `CONTACT_WHATSAPP_NUMBER` | with country code. Without it the WhatsApp button is hidden |
+
+  If one of the first three is missing or too short, the page answers 503 to everyone and the
+  function log names the variable.
+- **Limits.** Whoever has the QR link can open the page, so a forwarded or photographed QR works
+  until the key changes, and scanning again renews the 72 hours. Password guesses are limited to 10
+  per address every 15 minutes, counted in the memory of each running function: it slows one
+  person down, not many addresses at once.
+- **Files.** `lib/contact/handler.js` (access), `lib/contact/page.js` (copy, links, styles; server
+  only, never import it from the site), `scripts/contact-assets.mjs` (fonts and the nebula script,
+  part of the build; `--images` redraws the two images in `public/contact`).
+- **Check.** `npm run build`, then `npm run check:contact`. `npm run check:contact -- --serve` opens
+  it locally with test values. `npm run dev` does not serve this page.
