@@ -127,11 +127,6 @@ cannot take them: it validates answers against the guide's own questionnaire and
 emails a library access code. `/api/contact` stores the submission for human
 triage with the absolute page URL and structured UTM fields. The message header
 also carries the page, `r`, language, campaign and referrer for notifications.
-Every form and gate asks the same endpoint for a proof (`GET`, `{ "t": ... }`) when it
-becomes visible, through `useFormProof()` in `lib/formProof.ts`, and posts it back as
-`t` only when it got a non-empty string. The server reads a proof younger than 3 seconds
-as a bot, so the kit's automatic record of an already known reader sends none. If the GET
-fails, the form submits as before without `t`.
 
 What handles what:
 
@@ -270,10 +265,6 @@ guards is prerendered or bundled. It is not in the sitemap or llms.txt and loads
   until the key changes, and scanning again renews the 72 hours. Password guesses are limited to 10
   per address every 15 minutes, counted in the memory of each running function: it slows one
   person down, not many addresses at once.
-- **Bots.** The password form has an off-screen honeypot (`company_fax`) and the time it was
-  rendered, signed with `CONTACT_COOKIE_SECRET`. A post that fills the honeypot, lacks a valid
-  stamp or comes under 3 seconds after the render gets the redirect a right password gets,
-  without the cookie, and one `console.warn` line with the reason. It still counts as an attempt.
 - **Files.** `lib/contact/handler.js` (access), `lib/contact/page.js` (copy, links, styles; server
   only, never import it from the site), `scripts/contact-assets.mjs` (fonts and the nebula script,
   part of the build; `--images` redraws the two images in `public/contact`).
