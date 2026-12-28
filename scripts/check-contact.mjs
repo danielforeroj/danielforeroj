@@ -12,7 +12,8 @@ import { createServer } from 'node:http';
 import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ACCESS_SECONDS, createHandler, pickLang } from '../lib/contact/handler.js';
+import { ACCESS_SECONDS, MIN_FILL_MS, createHandler, pickLang } from '../lib/contact/handler.js';
+import { HONEYPOT } from '../lib/contact/page.js';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const PATH = '/conferences-contact';
@@ -72,9 +73,18 @@ async function check() {
   const options = { now: () => clock, wait: async ms => { waited += ms; } };
   const { url, close } = await serve(createHandler({ env: TEST, ...options }));
   const get = (query = '', headers = {}) => fetch(url + PATH + query, { headers, redirect: 'manual' });
-  const post = (password, ip = '203.0.113.1', extra = {}) => fetch(url + PATH, {
-    method: 'POST', redirect: 'manual', headers: { 'x-forwarded-for': ip, ...extra }, body: new URLSearchParams({ password }),
-  });
+  const stampOf = html => /<input type="hidden" name="ts" value="([^"]+)">/.exec(html)?.[1];
+  // As a browser does: render the form, take `after` ms to fill it, post every field.
+  // `fields` overrides or (with undefined) removes one.
+  const post = async (password, ip = '203.0.113.1', fields = {}, after = MIN_FILL_MS) => {
+    const ts = stampOf(await (await get()).text());
+    assert(ts, 'the password form carries its render stamp');
+    clock += after;
+    const all = Object.entries({ password, [HONEYPOT]: '', ts, ...fields }).filter(([, value]) => value !== undefined);
+    return fetch(url + PATH, {
+      method: 'POST', redirect: 'manual', headers: { 'x-forwarded-for': ip }, body: new URLSearchParams(all),
+    });
+  };
   const cookieOf = response => response.headers.get('set-cookie')?.split(';')[0];
   const PRIVATE = [PHONE, 'wa.me', 't.me/', 'linkedin.com', 'instagram.com', 'x.com/', 'tiktok.com', 'youtube.com', 'threads.com', TEST.CONTACT_QR_KEY, TEST.CONTACT_PASSWORD, TEST.CONTACT_COOKIE_SECRET];
 
@@ -175,6 +185,50 @@ async function check() {
       clock += 15 * 60 * 1000;
       unlocked(await post(TEST.CONTACT_PASSWORD, ip));
     },
+    async 'bots: honeypot, under 3 s, missing or forged stamp get the success redirect, no cookie, one log line'() {
+      const html = await locked(await get());
+      const field = new RegExp(`<div class="hp" aria-hidden="true"><input name="${HONEYPOT}" type="text" tabindex="-1" autocomplete="off" aria-hidden="true"></div>`);
+      assert.match(html, field, 'off-screen honeypot');
+      assert(html.indexOf('id="password"') < html.indexOf(`name="${HONEYPOT}"`), 'the password is the first field');
+      assert.match(html, /\.hp\{position:absolute;left:-10000px/);
+      const old = String(clock - 60_000);
+      const forged = `v1.${old}.${createHmac('sha256', 'another-secret').update(`conferences-contact:form:v1:${old}`).digest('base64url')}`;
+      const cookieShaped = cookieOf(await get(`?k=${TEST.CONTACT_QR_KEY}`)).split('=')[1];
+      const bots = [
+        [{ [HONEYPOT]: 'x' }, MIN_FILL_MS, /honeypot/],
+        [{ [HONEYPOT]: 'https://spam.example' }, 60_000, /honeypot/],
+        [{}, MIN_FILL_MS - 1, /under 3000 ms/],
+        [{}, 0, /under 3000 ms/],
+        [{ ts: undefined }, MIN_FILL_MS, /stamp missing or invalid/],
+        [{ ts: 'x' }, MIN_FILL_MS, /stamp missing or invalid/],
+        [{ ts: forged }, MIN_FILL_MS, /stamp missing or invalid/],
+        [{ ts: cookieShaped }, MIN_FILL_MS, /stamp missing or invalid/],
+      ];
+      const warn = console.warn;
+      const lines = [];
+      console.warn = (...parts) => lines.push(parts.join(' '));
+      try {
+        for (const [fields, after, reason] of bots) {
+          const response = await post(TEST.CONTACT_PASSWORD, '203.0.113.20', fields, after);
+          assert.equal(response.status, 303, `status for ${reason}`);
+          assert.equal(response.headers.get('location'), PATH);
+          assert.equal(response.headers.get('set-cookie'), null, `no cookie for ${reason}`);
+          guarded(response);
+          assert.match(lines.at(-1) ?? '', reason);
+        }
+        assert.equal(lines.length, bots.length, 'one line per dropped post');
+        for (const line of lines) {
+          assert.match(line, /^\[conferences-contact\] dropped a password post: /);
+          for (const value of [TEST.CONTACT_PASSWORD, '203.0.113', 'spam.example', TEST.CONTACT_COOKIE_SECRET]) assert(!line.includes(value), `log shows ${value}`);
+        }
+        // Exactly 3 s, the honeypot left empty: a person, as before.
+        unlocked(await post(TEST.CONTACT_PASSWORD, '203.0.113.21'));
+        assert.match(await locked(await post('nope', '203.0.113.21', {}, 60 * HOUR)), /password is not right/);
+        assert.equal(lines.length, bots.length, 'a person is never logged');
+      } finally {
+        console.warn = warn;
+      }
+    },
     async 'missing or weak settings: closed for everyone'() {
       const error = console.error;
       console.error = () => {};
@@ -233,13 +287,14 @@ async function check() {
       console.log(`ok  ${name}`);
     }
     const at = process.argv.indexOf('--shots');
-    if (at > 0) await shots(url, process.argv[at + 1]);
+    if (at > 0) await shots(url, process.argv[at + 1], ms => { clock += ms; });
   } finally {
     close();
   }
 }
 
-async function shots(url, folder) {
+// `advance` moves the handler's test clock, so a post counts as filled in by a person.
+async function shots(url, folder, advance) {
   const { chromium } = await import('playwright');
   await mkdir(folder, { recursive: true });
   const browser = await chromium.launch();
@@ -278,11 +333,13 @@ async function shots(url, folder) {
     const page = await context.newPage();
     await page.goto(url + PATH);
     await page.fill('input', 'nope');
+    advance(MIN_FILL_MS);
     await page.click('button');
     await page.waitForSelector('.notice');
     await page.waitForTimeout(500);
     await page.screenshot({ path: join(folder, 'password-wrong-es-nojs-390x844.png') });
     await page.fill('input', TEST.CONTACT_PASSWORD);
+    advance(MIN_FILL_MS);
     await page.press('input', 'Enter');
     await page.waitForSelector('.social');
     await page.waitForTimeout(500);
